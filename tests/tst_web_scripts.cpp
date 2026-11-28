@@ -80,8 +80,10 @@ window.__whatsie = { bridge: { openSettings: function () { window.__opened++; } 
 </script>
 </body></html>)";
 
-// The top group as WhatsApp draws it today: icon entries, then the "Meta AI"
-// entry, which shows an <img> (like the avatar, but not the bottom-most entry).
+// The top group as WhatsApp draws it today: icon entries, a divider, then the
+// "Meta AI" entry, which shows an <img> (like the avatar, but not the
+// bottom-most entry). Plus the start screen's quick-action tiles, whose icon
+// <svg>s carry the icon name in a <title>.
 constexpr auto kMetaAiRailFixture = R"(<!doctype html><html><head><style>
 body { margin: 0; }
 nav { position: fixed; left: 0; top: 0; width: 64px; height: 100vh;
@@ -97,6 +99,7 @@ nav { position: fixed; left: 0; top: 0; width: 64px; height: 100vh;
     <div class="e"><div><button><svg viewBox="0 0 1 1"></svg></button></div></div>
     <div class="e"><div><button><svg viewBox="0 0 1 1"></svg></button></div></div>
     <div class="e"><div><button><svg viewBox="0 0 1 1"></svg></button></div></div>
+    <hr id="sep">
     <div class="e" id="meta"><div><button><img width="28" height="28"
       src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></button></div></div>
   </div>
@@ -106,6 +109,13 @@ nav { position: fixed; left: 0; top: 0; width: 64px; height: 100vh;
       src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></button></div></div>
   </div>
 </nav>
+<div data-testid="intro-panel-empty-state-action-tile-group"
+     style="position: absolute; left: 400px; top: 300px; display: flex;">
+  <div id="tdoc"><button><svg viewBox="0 0 1 1"><title>ic-description</title></svg></button>
+    <span>Send document</span></div>
+  <div id="tmeta"><button><svg viewBox="0 0 1 1"><title>wds-ic-logo-meta-ai-color</title></svg></button>
+    <span>Ask Meta AI</span></div>
+</div>
 </body></html>)";
 
 } // namespace
@@ -259,7 +269,7 @@ private Q_SLOTS:
         QTRY_VERIFY_WITH_TIMEOUT(runJs(page, placed).toBool(), 5000);
     }
 
-    void hideMetaAiHidesOnlyTheMetaAiEntry()
+    void hideMetaAiHidesOnlyTheMetaAiEntries()
     {
         QWebEngineProfile profile; // off-the-record
         QWebEngineView view;
@@ -278,11 +288,18 @@ private Q_SLOTS:
         const QString shown = u"Array.prototype.map.call(document.querySelectorAll('nav button'),"
                               u" function (b) { return b.getBoundingClientRect().width > 0 ? '1' : '0'; })"
                               u".join('')"_s;
+        // The divider above the entry and the start screen's two tiles, in order.
+        const QString extras = u"['sep', 'tdoc', 'tmeta'].map(function (id) {"
+                               u" return document.getElementById(id).getBoundingClientRect().width > 0 ? '1' : '0';"
+                               u" }).join('')"_s;
         QTRY_COMPARE_WITH_TIMEOUT(runJs(page, shown).toString(), u"1111011"_s, 5000);
+        QCOMPARE(runJs(page, extras).toString(), u"010"_s);
         runJs(page, u"window.__whatsieSetHideMetaAi(false)"_s);
         QCOMPARE(runJs(page, shown).toString(), u"1111111"_s);
+        QCOMPARE(runJs(page, extras).toString(), u"111"_s);
         runJs(page, u"window.__whatsieSetHideMetaAi(true)"_s);
         QCOMPARE(runJs(page, shown).toString(), u"1111011"_s);
+        QCOMPARE(runJs(page, extras).toString(), u"010"_s);
     }
 
     void permissionPolicy()
