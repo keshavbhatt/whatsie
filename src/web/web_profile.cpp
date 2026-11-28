@@ -42,6 +42,7 @@ WebProfile::WebProfile(core::Settings& settings, core::ThemeService& theme, QObj
     // Rebake the config so newly loaded pages start at the current blur level;
     // WebView applies it live to the already-loaded page.
     connect(&m_settings, &core::Settings::messageBlurLevelChanged, this, [this](int) { installBootstrap(); });
+    connect(&m_settings, &core::Settings::hideMetaAiChanged, this, [this](bool) { installBootstrap(); });
     connect(&m_settings, &core::Settings::themeChanged, this, [this](core::Theme) { installBootstrap(); });
     // Keep the seeded effective theme current when the desktop scheme changes in
     // System mode, so a freshly loaded page starts at the right theme (#367, #374).
@@ -166,6 +167,7 @@ void WebProfile::installBootstrap()
     // follow the OS prefers-color-scheme (ADR-020, revised by ADR-026).
     m_scripts->installBootstrap(QJsonObject{
         {u"blurLevel"_s, m_settings.messageBlurLevel()},
+        {u"hideMetaAi"_s, m_settings.hideMetaAi()},
         {u"colorScheme"_s, themeName(m_settings.theme())},
         {u"effectiveTheme"_s, m_theme.isDark() ? u"dark"_s : u"light"_s},
     });

@@ -38,6 +38,7 @@ private Q_SLOTS:
         QCOMPARE(m_settings->startMinimized(), false);
         QCOMPARE(m_settings->trayLeftClickToggles(), true);
         QCOMPARE(m_settings->smoothScrolling(), false);
+        QCOMPARE(m_settings->hideMetaAi(), false);
         QVERIFY(m_settings->windowGeometry().isEmpty());
         QVERIFY(m_settings->windowState().isEmpty());
         QVERIFY(m_settings->settingsDialogGeometry().isEmpty());
@@ -116,6 +117,14 @@ private Q_SLOTS:
         m_settings->setSmoothScrolling(true);
         m_settings->setSmoothScrolling(true);
         QCOMPARE(smooth.count(), 1);
+
+        QSignalSpy metaAi(m_settings.get(), &Settings::hideMetaAiChanged);
+        m_settings->setHideMetaAi(false); // default → no signal
+        QCOMPARE(metaAi.count(), 0);
+        m_settings->setHideMetaAi(true);
+        m_settings->setHideMetaAi(true);
+        QCOMPARE(metaAi.count(), 1);
+        QVERIFY(m_settings->hideMetaAi());
     }
 
     void closeActionRoundTrip()

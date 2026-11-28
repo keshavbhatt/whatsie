@@ -90,6 +90,7 @@ private:
     QCheckBox* m_smoothScrolling = nullptr;
     QDoubleSpinBox* m_interfaceScale = nullptr;
     QComboBox* m_messageBlur = nullptr;
+    QCheckBox* m_hideMetaAi = nullptr;
     QCheckBox* m_notificationsEnabled = nullptr;
     QCheckBox* m_notificationSound = nullptr;
     QSpinBox* m_notificationTimeout = nullptr;

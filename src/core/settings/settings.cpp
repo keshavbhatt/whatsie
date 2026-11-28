@@ -34,6 +34,7 @@ constexpr bool kDefaultNotificationSound = true;
 constexpr int kDefaultNotificationTimeoutSec = 0; // desktop default
 constexpr int kMaxNotificationTimeoutSec = 120;
 constexpr bool kDefaultMuted = false;
+constexpr bool kDefaultHideMetaAi = false;
 constexpr int kDefaultMessageBlurLevel = 0;
 constexpr bool kDefaultAskWhereToSave = false;
 constexpr bool kDefaultShowDownloadsOnStart = true;
@@ -343,6 +344,18 @@ void Settings::setMuted(bool muted)
 {
     if (storeBool(keys::kMuted, kDefaultMuted, muted)) {
         Q_EMIT mutedChanged(muted);
+    }
+}
+
+bool Settings::hideMetaAi() const
+{
+    return boolValue(keys::kHideMetaAi, kDefaultHideMetaAi);
+}
+
+void Settings::setHideMetaAi(bool hidden)
+{
+    if (storeBool(keys::kHideMetaAi, kDefaultHideMetaAi, hidden)) {
+        Q_EMIT hideMetaAiChanged(hidden);
     }
 }
 

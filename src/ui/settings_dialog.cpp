@@ -372,6 +372,10 @@ QWidget* SettingsDialog::buildAppearanceTab()
     connect(&m_settings, &core::Settings::messageBlurLevelChanged, this,
             [this](int level) { m_messageBlur->setCurrentIndex(m_messageBlur->findData(level)); });
     form->addRow(tr("Blur messages until hover:"), m_messageBlur);
+
+    m_hideMetaAi = new QCheckBox(tr("Hide the Meta AI button"), page);
+    connect(m_hideMetaAi, &QCheckBox::toggled, this, [this](bool on) { m_settings.setHideMetaAi(on); });
+    form->addRow(QString(), m_hideMetaAi);
     return page;
 }
 
@@ -801,6 +805,7 @@ void SettingsDialog::loadValues()
     m_smoothScrolling->setChecked(m_settings.smoothScrolling());
     m_interfaceScale->setValue(m_settings.interfaceScale());
     m_messageBlur->setCurrentIndex(m_messageBlur->findData(m_settings.messageBlurLevel()));
+    m_hideMetaAi->setChecked(m_settings.hideMetaAi());
     m_notificationsEnabled->setChecked(m_settings.notificationsEnabled());
     m_notificationSound->setChecked(m_settings.notificationSound());
     m_notificationSound->setEnabled(m_settings.notificationsEnabled());

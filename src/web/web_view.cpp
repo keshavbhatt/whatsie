@@ -130,6 +130,7 @@ WebView::WebView(core::Settings& settings, core::ThemeService& theme, QWidget* p
     }
 
     connect(&m_settings, &core::Settings::messageBlurLevelChanged, this, [this](int) { applyBlurLive(); });
+    connect(&m_settings, &core::Settings::hideMetaAiChanged, this, [this](bool) { applyHideMetaAiLive(); });
     connect(&m_settings, &core::Settings::themeChanged, this, [this](core::Theme) { applyThemeLive(); });
     connect(m_page, &QWebEnginePage::fullScreenRequested, this, [this](QWebEngineFullScreenRequest request) {
         request.accept();
@@ -415,6 +416,13 @@ void WebView::applyBlurLive()
     m_page->runJavaScript(
         u"window.__whatsieSetBlur && window.__whatsieSetBlur(%1)"_s.arg(m_settings.messageBlurLevel()),
         QWebEngineScript::MainWorld);
+}
+
+void WebView::applyHideMetaAiLive()
+{
+    m_page->runJavaScript(u"window.__whatsieSetHideMetaAi && window.__whatsieSetHideMetaAi(%1)"_s.arg(
+                              m_settings.hideMetaAi() ? u"true"_s : u"false"_s),
+                          QWebEngineScript::MainWorld);
 }
 
 void WebView::applyThemeLive()

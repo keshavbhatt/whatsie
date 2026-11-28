@@ -113,6 +113,9 @@ public:
     static constexpr double kMaxInterfaceScale = 3.0;
     [[nodiscard]] bool muted() const;
     void setMuted(bool muted);
+    /// Hide WhatsApp's "Meta AI" entry in the nav rail (opt-in).
+    [[nodiscard]] bool hideMetaAi() const;
+    void setHideMetaAi(bool hidden);
 
     // privacy/ : 0 = off, 1..kMaxBlurLevel = increasing blur (FEATURES A8)
     [[nodiscard]] int messageBlurLevel() const;
@@ -253,6 +256,7 @@ Q_SIGNALS:
     void notificationSoundChanged(bool enabled);
     void notificationTimeoutSecChanged(int seconds);
     void mutedChanged(bool muted);
+    void hideMetaAiChanged(bool hidden);
     void messageBlurLevelChanged(int level);
     void downloadDirectoryChanged(const QString& directory);
     void askWhereToSaveChanged(bool ask);
