@@ -21,4 +21,4 @@ JavaScript injected into WhatsApp Web. Rules:
 | `nav-settings.js` | DocumentCreation (bundled) | A11 (Settings button in the nav rail, ADR-028) |
 | `storage-persist.js` | DocumentCreation (bundled) | S1 |
 | `chat-list-collapse.js` | DocumentCreation (bundled) | nav-rail toggle to collapse the chat list to an avatar strip |
-| `hide-meta-ai.js` | DocumentCreation (bundled) | hide the Meta AI rail entry and start-screen tile (opt-in setting, config `hideMetaAi`) |
+| `hide-meta-ai.js` | DocumentCreation (bundled) | hide the Meta AI rail entry and start-screen tile (setting, on by default, config `hideMetaAi`) |

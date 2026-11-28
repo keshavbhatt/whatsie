@@ -113,7 +113,7 @@ public:
     static constexpr double kMaxInterfaceScale = 3.0;
     [[nodiscard]] bool muted() const;
     void setMuted(bool muted);
-    /// Hide WhatsApp's "Meta AI" entry in the nav rail (opt-in).
+    /// Hide WhatsApp's "Meta AI" entry in the nav rail and start screen (on by default).
     [[nodiscard]] bool hideMetaAi() const;
     void setHideMetaAi(bool hidden);
 
