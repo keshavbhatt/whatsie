@@ -1,5 +1,6 @@
 #include "platform/linux/freedesktop_notifier.h"
 
+#include "platform/linux/activation_token.h"
 #include "platform/linux/dbus_image.h"
 #include "platform/logging.h"
 
@@ -31,6 +32,8 @@ FreedesktopNotifier::FreedesktopNotifier(const QDBusConnection& bus, QObject* pa
                   SLOT(onActionInvoked(uint, QString)));
     m_bus.connect(kService, kPath, kInterface, u"NotificationClosed"_s, this,
                   SLOT(onNotificationClosed(uint, uint)));
+    m_bus.connect(kService, kPath, kInterface, u"ActivationToken"_s, this,
+                  SLOT(onActivationToken(uint, QString)));
     // NOLINTEND
 }
 
@@ -108,7 +111,17 @@ void FreedesktopNotifier::onActionInvoked(uint dbusId, const QString& actionKey)
         return; // someone else's notification — the W#278 bug, prevented
     }
     qCDebug(lcPlatform) << "action" << actionKey << "on notification" << it.value();
+    offerActivationToken(m_tokenByDBus.take(dbusId));
     Q_EMIT activated(it.value());
+}
+
+// The server sends the compositor's activation token for a click right before
+// ActionInvoked (spec 1.2). Keep it for that click only.
+void FreedesktopNotifier::onActivationToken(uint dbusId, const QString& token)
+{
+    if (m_localByDBus.contains(dbusId)) {
+        m_tokenByDBus.insert(dbusId, token);
+    }
 }
 
 void FreedesktopNotifier::onNotificationClosed(uint dbusId, uint reason)
@@ -120,6 +133,7 @@ void FreedesktopNotifier::onNotificationClosed(uint dbusId, uint reason)
     const quint64 id = it.value();
     m_localByDBus.erase(it);
     m_dbusByLocal.remove(id);
+    m_tokenByDBus.remove(dbusId);
     qCDebug(lcPlatform) << "notification" << id << "closed, reason" << reason;
     Q_EMIT closed(id);
 }

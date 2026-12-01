@@ -185,6 +185,70 @@ private Q_SLOTS:
         }
     }
 
+    // Issue #423: WhatsApp's socket can open before the QWebChannel bridge has
+    // connected. The "up" report was dropped then, and C++ kept reloading a
+    // working page. It must be delivered once the bridge arrives, and only the
+    // latest state.
+    void connectionReportsSurviveALateBridge()
+    {
+        QJSEngine engine;
+        const QJSValue stubs = engine.evaluate(uR"(
+            var window = this;
+            var sent = [];
+            var channelReady = null;
+            var sockets = [];
+            var paneSide = true;
+            var location = { href: 'https://web.whatsapp.com/' };
+            var document = { querySelector: function (q) { return q === '#pane-side' && paneSide ? {} : null; } };
+            function URL(u) { this.host = String(u).replace(/^\w+:\/\//, '').split('/')[0]; }
+            function setInterval() { return 1; }
+            function clearInterval() {}
+            window.qt = { webChannelTransport: {} };
+            function QWebChannel(transport, cb) { channelReady = cb; }
+            function WebSocket(url) {
+                this.handlers = {};
+                this.addEventListener = function (n, f) { (this.handlers[n] = this.handlers[n] || []).push(f); };
+                this.fire = function (n) { (this.handlers[n] || []).forEach(function (f) { f(); }); };
+                sockets.push(this);
+            }
+            var bridge = { connectionChanged: function (up) { sent.push(up); }, scriptFailed: function () {} };
+            var NativeSocket = WebSocket; // the watchdog replaces the global
+        )"_s);
+        QVERIFY2(!stubs.isError(), qPrintable(stubs.toString()));
+        for (const QString& resource : {u":/scripts/bootstrap.js"_s, u":/scripts/connection-watchdog.js"_s}) {
+            const QJSValue loaded = engine.evaluate(ScriptBundle::readResource(resource), resource);
+            QVERIFY2(!loaded.isError(), qPrintable(loaded.toString()));
+        }
+        auto eval = [&engine](const QString& js) {
+            const QJSValue v = engine.evaluate(js);
+            return v.isError() ? u"error: "_s + v.toString() : v.toString();
+        };
+
+        // Socket opens while the bridge is still connecting: nothing sent yet.
+        QCOMPARE(eval(u"new window.WebSocket('wss://web.whatsapp.com/ws/chat'); sockets[0].fire('open');"
+                      u" sent.join()"_s),
+                 QString());
+        // Bridge arrives: the queued "up" goes out.
+        QCOMPARE(eval(u"channelReady({ objects: { bridge: bridge } }); sent.join()"_s), u"true"_s);
+        // With the bridge up, changes go straight through.
+        QCOMPARE(eval(u"sockets[0].fire('close'); sent.join()"_s), u"true,false"_s);
+
+        // Up then down before the bridge: only the final state is delivered.
+        const QJSValue again = engine.evaluate(uR"(
+            sent = []; sockets = []; channelReady = null;
+            window.__whatsie = undefined;
+            window.WebSocket = NativeSocket;
+        )"_s);
+        QVERIFY2(!again.isError(), qPrintable(again.toString()));
+        for (const QString& resource : {u":/scripts/bootstrap.js"_s, u":/scripts/connection-watchdog.js"_s}) {
+            const QJSValue loaded = engine.evaluate(ScriptBundle::readResource(resource), resource);
+            QVERIFY2(!loaded.isError(), qPrintable(loaded.toString()));
+        }
+        QCOMPARE(eval(u"new window.WebSocket('wss://web.whatsapp.com/ws/chat'); sockets[0].fire('open');"
+                      u" sockets[0].fire('close'); channelReady({ objects: { bridge: bridge } }); sent.join()"_s),
+                 u"false"_s);
+    }
+
     void bootstrapInstallsOnceAndReplaces()
     {
         QWebEngineProfile profile; // off-the-record
@@ -300,6 +364,21 @@ private Q_SLOTS:
         runJs(page, u"window.__whatsieSetHideMetaAi(true)"_s);
         QCOMPARE(runJs(page, shown).toString(), u"1111011"_s);
         QCOMPARE(runJs(page, extras).toString(), u"010"_s);
+    }
+
+    void customCssSourceIsEscapedAndRemovable()
+    {
+        QVERIFY(ScriptBundle::customCssSource({}).isEmpty());
+        const QString source = ScriptBundle::customCssSource(u"body { content: \"x\"; }"_s);
+        QVERIFY(source.contains(u"whatsie-custom-css"_s));
+        QVERIFY(source.contains(u"\\\"x\\\""_s));
+
+        QWebEngineProfile profile;
+        ScriptBundle bundle(profile);
+        bundle.installCustomCss(u"body { color: red; }"_s);
+        QVERIFY(bundle.isInstalled(u"custom-css"_s));
+        bundle.installCustomCss({});
+        QVERIFY(!bundle.isInstalled(u"custom-css"_s));
     }
 
     void permissionPolicy()

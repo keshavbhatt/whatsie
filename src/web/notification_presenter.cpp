@@ -9,10 +9,10 @@ namespace whatsie::web {
 NotificationPresenter::NotificationPresenter(WebProfile& profile, core::NotificationService& service,
                                              QObject* parent)
     : QObject(parent)
-    , m_profile(profile)
+    , m_profile(&profile)
     , m_service(service)
 {
-    m_profile.setNotificationPresenter(
+    profile.setNotificationPresenter(
         [this](std::unique_ptr<QWebEngineNotification> n) { present(std::move(n)); });
     connect(&m_service, &core::NotificationService::activated, this, &NotificationPresenter::handleActivated);
     connect(&m_service, &core::NotificationService::closed, this, &NotificationPresenter::handleClosed);
@@ -20,7 +20,9 @@ NotificationPresenter::NotificationPresenter(WebProfile& profile, core::Notifica
 
 NotificationPresenter::~NotificationPresenter()
 {
-    m_profile.setNotificationPresenter(nullptr);
+    if (m_profile) {
+        m_profile->setNotificationPresenter(nullptr);
+    }
 }
 
 void NotificationPresenter::present(std::unique_ptr<QWebEngineNotification> n)

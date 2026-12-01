@@ -483,6 +483,25 @@ void Settings::setUncapFrameRate(bool enabled)
     }
 }
 
+QString Settings::timeZone() const
+{
+    return m_store->value(keys::kTimeZone).toString();
+}
+
+void Settings::setTimeZone(const QString& id)
+{
+    const QString trimmed = id.trimmed();
+    if (trimmed == timeZone()) {
+        return;
+    }
+    if (trimmed.isEmpty()) {
+        m_store->remove(keys::kTimeZone);
+    } else {
+        m_store->setValue(keys::kTimeZone, trimmed);
+    }
+    Q_EMIT timeZoneChanged(trimmed);
+}
+
 bool Settings::webrtcPublicInterfacesOnly() const
 {
     return boolValue(keys::kWebrtcPublicOnly, kDefaultWebrtcPublicOnly);
@@ -764,6 +783,21 @@ void Settings::setTheme(Theme theme)
     }
     m_store->setValue(keys::kTheme, static_cast<int>(theme));
     Q_EMIT themeChanged(theme);
+}
+
+QString Settings::customCss() const
+{
+    return m_store->value(keys::kCustomCss).toString();
+}
+
+void Settings::setCustomCss(const QString& path)
+{
+    const QString clean = path.trimmed();
+    if (clean == customCss()) {
+        return;
+    }
+    m_store->setValue(keys::kCustomCss, clean);
+    Q_EMIT customCssChanged(clean);
 }
 
 // ---- notifications/ --------------------------------------------------------
