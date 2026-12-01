@@ -12,13 +12,13 @@
 // verified: 2026-11-28 against a live WhatsApp Web session (rail entry,
 //           divider and start-screen tile)
 // on-fail:  no-op; the entry simply stays visible
-// config:   on by default. window.__whatsie.config.hideMetaAi (Settings > Appearance,
+// config:   off by default. window.__whatsie.config.hideMetaAi (Settings > Appearance,
 //           "Hide the Meta AI button"); window.__whatsieSetHideMetaAi(on)
 //           switches it live.
 (function () {
     'use strict';
     var api = window.__whatsie || {};
-    var enabled = !(api.config && api.config.hideMetaAi === false);
+    var enabled = !!(api.config && api.config.hideMetaAi === true);
     var ATTR = 'data-whatsie-hidden';
     var STYLE_ID = 'whatsie-hide-meta-ai';
     // Same limits nav-settings.js uses for a rail entry: an entry is small, so a
