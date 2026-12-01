@@ -3,6 +3,7 @@
 // marshalling (the W#312/W#328 colour bug and the W#278 "raises on any
 // notification click" bug).
 
+#include "platform/linux/activation_token.h"
 #include "platform/linux/dbus_image.h"
 #include "platform/linux/freedesktop_notifier.h"
 
@@ -41,6 +42,7 @@ public Q_SLOTS:
 
 Q_SIGNALS:
     void ActionInvoked(uint id, const QString& actionKey);
+    void ActivationToken(uint id, const QString& token);
     void NotificationClosed(uint id, uint reason);
 
 public:
@@ -184,6 +186,46 @@ private Q_SLOTS:
         Q_EMIT m_server.ActionInvoked(dbusId, u"default"_s);
         QTest::qWait(100);
         QCOMPARE(activated.count(), 1);
+    }
+
+    // Issue #415: on Wayland the window can only be focused or un-minimised with
+    // the token the server sends along with the click. It must be in place when
+    // the click is announced, and only for our own notifications.
+    void activationTokenIsOfferedWithTheClick()
+    {
+        qunsetenv("XDG_ACTIVATION_TOKEN");
+        FreedesktopNotifier notifier(*m_clientBus);
+        QByteArray seenAtClick;
+        connect(&notifier, &FreedesktopNotifier::activated, this,
+                [&seenAtClick](quint64) { seenAtClick = qgetenv("XDG_ACTIVATION_TOKEN"); });
+        QSignalSpy activated(&notifier, &FreedesktopNotifier::activated);
+
+        notifier.show(9, note(u"Bob"_s));
+        QTest::qWait(100);
+        const uint dbusId = m_server.counter;
+
+        Q_EMIT m_server.ActivationToken(dbusId + 500, u"not-ours"_s);
+        Q_EMIT m_server.ActivationToken(dbusId, u"kwin-token-1"_s);
+        Q_EMIT m_server.ActionInvoked(dbusId, u"default"_s);
+        QTRY_COMPARE(activated.count(), 1);
+        QCOMPARE(seenAtClick, QByteArray("kwin-token-1"));
+
+        // A second click without a token must not reuse the first one.
+        qunsetenv("XDG_ACTIVATION_TOKEN");
+        Q_EMIT m_server.ActionInvoked(dbusId, u"default"_s);
+        QTRY_COMPARE(activated.count(), 2);
+        QVERIFY(seenAtClick.isEmpty());
+    }
+
+    void portalParametersCarryTheToken()
+    {
+        using whatsie::platform::linux_::activationTokenFromPortalParameters;
+        QCOMPARE(activationTokenFromPortalParameters({}), QString());
+        QCOMPARE(activationTokenFromPortalParameters({QVariant(u"target"_s)}), QString());
+        const QVariantMap platformData{{u"activation-token"_s, u"tok-7"_s}};
+        QCOMPARE(activationTokenFromPortalParameters({QVariant(u"target"_s), platformData}), u"tok-7"_s);
+        QCOMPARE(activationTokenFromPortalParameters({QVariant::fromValue(QDBusVariant(platformData))}),
+                 u"tok-7"_s);
     }
 
     void closeCallsServer()
