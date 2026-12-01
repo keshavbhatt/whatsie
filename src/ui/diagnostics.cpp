@@ -44,7 +44,7 @@ QString buildDiagnostics(const core::Settings& settings, const QString& userAgen
     out << u"- App: %1 %2"_s.arg(QCoreApplication::applicationName(), QCoreApplication::applicationVersion());
     out << u"- Host: %1"_s.arg(platform::describeHost());
     out << u"- Chromium: %1"_s.arg(chromiumVersion(userAgent));
-    const QTimeZone systemZone = QTimeZone::systemTimeZone();
+    const QTimeZone systemZone(core::systemTimeZoneId());
     const std::optional<int> systemOffset = systemZone.isValid()
         ? std::optional<int>(systemZone.offsetFromUtc(QDateTime::currentDateTime()))
         : std::nullopt;
@@ -81,6 +81,9 @@ QString buildDiagnostics(const core::Settings& settings, const QString& userAgen
     }
     out << u"- System UTC offset: %1"_s.arg(core::formatUtcOffset(systemOffset));
     out << u"- Chromium UTC offset: %1"_s.arg(core::formatUtcOffset(chromiumOffset));
+    if (!settings.timeZone().isEmpty()) {
+        out << u"- Time zone override: %1"_s.arg(settings.timeZone());
+    }
     out << u"- User agent: `%1`"_s.arg(userAgent);
     out << u"- Settings: `%1`"_s.arg(settings.fileName());
     out << u"- Data: `%1`"_s.arg(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation));

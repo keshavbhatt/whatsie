@@ -1,6 +1,44 @@
 #include "core/timezone.h"
 
+#include <QTimeZone>
+#include <QtEnvironmentVariables>
+
 namespace whatsie::core {
+
+namespace {
+QByteArray& zoneBeforeOverride()
+{
+    static QByteArray id;
+    return id;
+}
+} // namespace
+
+QByteArray timeZoneOverrideId(const QString& setting)
+{
+    const QByteArray id = setting.trimmed().toUtf8();
+    if (id.isEmpty() || !QTimeZone(id).isValid()) {
+        return {};
+    }
+    return id;
+}
+
+QByteArray applyTimeZoneOverride(const QString& setting)
+{
+    const QByteArray id = timeZoneOverrideId(setting);
+    if (id.isEmpty()) {
+        return {};
+    }
+    if (zoneBeforeOverride().isEmpty()) {
+        zoneBeforeOverride() = QTimeZone::systemTimeZoneId();
+    }
+    qputenv("TZ", id);
+    return id;
+}
+
+QByteArray systemTimeZoneId()
+{
+    return zoneBeforeOverride().isEmpty() ? QTimeZone::systemTimeZoneId() : zoneBeforeOverride();
+}
 
 QString formatUtcOffset(std::optional<int> seconds)
 {

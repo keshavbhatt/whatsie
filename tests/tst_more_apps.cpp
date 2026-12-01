@@ -147,7 +147,7 @@ private Q_SLOTS:
         applyTheme(dark);
         const QString theme = dark ? u"dark"_s : u"light"_s;
 
-        whatsie::ui::AboutDialog about(*m_settings, u"test agent"_s);
+        whatsie::ui::AboutDialog about(*m_settings, u"test agent"_s, nullptr);
         about.show();
         QVERIFY(QTest::qWaitForWindowExposed(&about));
         QTest::qWait(500); // the fade-in

@@ -652,8 +652,8 @@ QWidget* SettingsDialog::buildAdvancedTab()
     aform->addRow(QString(), m_uncapFrameRate);
 
 #ifndef Q_OS_WIN
-    // Chromium reads the timezone switch before the web profile exists, so this
-    // is a restart-to-apply setting (#403). The combo is editable so a zone can be
+    // Chromium reads the time zone once at startup, so this is a
+    // restart-to-apply setting (#403). The combo is editable so a zone can be
     // found by typing; the completer filters the full IANA list.
     m_timeZone = new QComboBox(advBox);
     m_timeZone->setEditable(true);
@@ -691,7 +691,7 @@ QWidget* SettingsDialog::buildAdvancedTab()
     auto* tzNote =
         new QLabel(tr("System: %1. Only change this if message times are wrong; it takes effect "
                       "after restarting Whatsie.")
-                       .arg(QString::fromUtf8(QTimeZone::systemTimeZoneId())),
+                       .arg(QString::fromUtf8(core::systemTimeZoneId())),
                    advBox);
     tzNote->setWordWrap(true);
     tzNote->setStyleSheet(u"color: palette(placeholder-text);"_s);
@@ -699,7 +699,7 @@ QWidget* SettingsDialog::buildAdvancedTab()
 #else
     auto* tzNote = new QLabel(
         tr("Time zone: %1 (follows Windows Settings).")
-            .arg(QString::fromUtf8(QTimeZone::systemTimeZoneId())),
+            .arg(QString::fromUtf8(core::systemTimeZoneId())),
         advBox);
     tzNote->setWordWrap(true);
     tzNote->setStyleSheet(u"color: palette(placeholder-text);"_s);

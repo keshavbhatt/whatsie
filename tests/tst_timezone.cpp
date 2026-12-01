@@ -32,6 +32,40 @@ private Q_SLOTS:
         QCOMPARE(formatUtcOffset(25 * 60 * 60), u"unavailable"_s);
         QCOMPARE(formatUtcOffset(std::numeric_limits<int>::min()), u"unavailable"_s);
     }
+
+    // Only a zone Qt knows becomes an override; anything else leaves TZ alone,
+    // so Chromium keeps following /etc/localtime.
+    void overrideIdNeedsAValidZone()
+    {
+        QCOMPARE(timeZoneOverrideId(QString()), QByteArray());
+        QCOMPARE(timeZoneOverrideId(u"   "_s), QByteArray());
+        QCOMPARE(timeZoneOverrideId(u"Not/AZone"_s), QByteArray());
+        QCOMPARE(timeZoneOverrideId(u"/etc/localtime"_s), QByteArray());
+        QCOMPARE(timeZoneOverrideId(u" America/Regina "_s), QByteArray("America/Regina"));
+    }
+
+    void overrideExportsTzOnlyWhenSet()
+    {
+        const bool wasSet = qEnvironmentVariableIsSet("TZ");
+        const QByteArray original = qgetenv("TZ");
+        const QByteArray desktop = systemTimeZoneId();
+
+        QCOMPARE(applyTimeZoneOverride(QString()), QByteArray());
+        QCOMPARE(applyTimeZoneOverride(u"Not/AZone"_s), QByteArray());
+        QCOMPARE(qEnvironmentVariableIsSet("TZ"), wasSet);
+        QCOMPARE(qgetenv("TZ"), original);
+
+        QCOMPARE(applyTimeZoneOverride(u"America/Regina"_s), QByteArray("America/Regina"));
+        QCOMPARE(qgetenv("TZ"), QByteArray("America/Regina"));
+        // The desktop's own zone is still reported, not the override.
+        QCOMPARE(systemTimeZoneId(), desktop);
+
+        if (wasSet) {
+            qputenv("TZ", original);
+        } else {
+            qunsetenv("TZ");
+        }
+    }
 };
 
 QTEST_GUILESS_MAIN(TestTimeZone)
