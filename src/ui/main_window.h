@@ -70,6 +70,7 @@ private:
     void restoreWindowState();
     void saveWindowState();
     void maybeShowGpuFallbackNotice();
+    void showStartWindow();
     void updateZoomMode();
     void applyMinimumSize();
     void setFullScreenMode(bool on);
@@ -104,6 +105,7 @@ private:
     QByteArray m_geometryBeforeFullScreen;
     web::FullScreenHint* m_fullScreenHint = nullptr;
     bool m_quitting = false;
+    bool m_awaitingTray = false; ///< start-in-tray launch waiting for a late tray (#419)
 
     // App lock (FEATURES P1)
     QShortcut* m_exitFullScreen = nullptr;

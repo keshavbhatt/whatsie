@@ -26,6 +26,14 @@ public:
 
     /// The page's connection state changed (from the injected watchdog script).
     void setConnected(bool connected, ms now);
+    /// WhatsApp Web itself finished loading: the network reached it, so the link
+    /// is treated as up without waiting for the page to say so. The page's "up"
+    /// report can go missing (its socket may open before our bridge is ready, or
+    /// not be opened from the page at all), and waiting for it reloaded a working
+    /// page forever (#423). Unlike a reported reconnect this keeps the reload
+    /// count and cooldown for a while, so a page that loads but drops again
+    /// straight away is retried at the slow cadence, not in a tight loop.
+    void pageLoaded(ms now);
     /// Reachability returned (QNetworkInformation): allow one more reload even
     /// if the cap was hit, since the cause may now be gone.
     void networkReturned(ms now);
@@ -47,6 +55,7 @@ private:
     bool m_connected = true;
     ms m_downSince{-1}; // -1 = not down
     ms m_lastReload{-1};
+    ms m_loadedAt{-1}; // -1 = not brought up by a page load
     int m_reloads = 0;
 };
 
