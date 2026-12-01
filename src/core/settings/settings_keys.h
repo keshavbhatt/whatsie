@@ -25,6 +25,8 @@ inline constexpr QLatin1StringView kZoomFactorMaximized{"view/zoomFactorMaximize
 inline constexpr QLatin1StringView kSmoothScrolling{"view/smoothScrolling"};
 inline constexpr QLatin1StringView kInterfaceScale{"view/interfaceScale"};
 inline constexpr QLatin1StringView kMuted{"view/muted"};
+// Hide WhatsApp's Meta AI entry in the nav rail (hide-meta-ai.js).
+inline constexpr QLatin1StringView kHideMetaAi{"view/hideMetaAi"};
 
 // general/
 // "app/" not "general/": QSettings reserves the INI "General" section, so a

@@ -91,6 +91,7 @@ private:
     void showLoadError(const QWebEngineLoadingInfo& info);
     void checkWatchdog();
     void applyBlurLive();
+    void applyHideMetaAiLive();
     void applyThemeLive();
     void flushPendingInvite();
     void flushPendingChannel();

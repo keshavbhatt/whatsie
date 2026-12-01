@@ -80,6 +80,44 @@ window.__whatsie = { bridge: { openSettings: function () { window.__opened++; } 
 </script>
 </body></html>)";
 
+// The top group as WhatsApp draws it today: icon entries, a divider, then the
+// "Meta AI" entry, which shows an <img> (like the avatar, but not the
+// bottom-most entry). Plus the start screen's quick-action tiles, whose icon
+// <svg>s carry the icon name in a <title>.
+constexpr auto kMetaAiRailFixture = R"(<!doctype html><html><head><style>
+body { margin: 0; }
+nav { position: fixed; left: 0; top: 0; width: 64px; height: 100vh;
+      display: flex; flex-direction: column; }
+.bottom { margin-top: auto; }
+.e { width: 48px; height: 48px; margin: 4px 8px; }
+.e button { width: 40px; height: 40px; padding: 0; }
+.e svg { width: 24px; height: 24px; }
+</style></head><body>
+<nav>
+  <div class="top">
+    <div class="e"><div><button><svg viewBox="0 0 1 1"></svg></button></div></div>
+    <div class="e"><div><button><svg viewBox="0 0 1 1"></svg></button></div></div>
+    <div class="e"><div><button><svg viewBox="0 0 1 1"></svg></button></div></div>
+    <div class="e"><div><button><svg viewBox="0 0 1 1"></svg></button></div></div>
+    <hr id="sep">
+    <div class="e" id="meta"><div><button><img width="28" height="28"
+      src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></button></div></div>
+  </div>
+  <div class="bottom">
+    <div class="e"><div><button><svg viewBox="0 0 1 1"></svg></button></div></div>
+    <div class="e" id="aw"><div><button><img width="32" height="32"
+      src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></button></div></div>
+  </div>
+</nav>
+<div data-testid="intro-panel-empty-state-action-tile-group"
+     style="position: absolute; left: 400px; top: 300px; display: flex;">
+  <div id="tdoc"><button><svg viewBox="0 0 1 1"><title>ic-description</title></svg></button>
+    <span>Send document</span></div>
+  <div id="tmeta"><button><svg viewBox="0 0 1 1"><title>wds-ic-logo-meta-ai-color</title></svg></button>
+    <span>Ask Meta AI</span></div>
+</div>
+</body></html>)";
+
 } // namespace
 
 class TestWebScripts : public QObject
@@ -293,6 +331,39 @@ private Q_SLOTS:
                      .toString(),
                  u"1,false"_s);
         QTRY_VERIFY_WITH_TIMEOUT(runJs(page, placed).toBool(), 5000);
+    }
+
+    void hideMetaAiHidesOnlyTheMetaAiEntries()
+    {
+        QWebEngineProfile profile; // off-the-record
+        QWebEngineView view;
+        auto* page = new QWebEnginePage(&profile, &view);
+        view.setPage(page);
+        view.resize(1000, 700);
+        view.show();
+        QSignalSpy loaded(page, &QWebEnginePage::loadFinished);
+        page->setHtml(QString::fromUtf8(kMetaAiRailFixture), QUrl(u"https://web.whatsapp.com/"_s));
+        QVERIFY(loaded.wait(15000));
+        QVERIFY(loaded.first().first().toBool());
+        runJs(page, u"window.__whatsie = { config: { hideMetaAi: true } };"_s);
+        runJs(page, ScriptBundle::readResource(u":/scripts/hide-meta-ai.js"_s));
+
+        // One digit per rail button, top to bottom: 1 = visible, 0 = hidden.
+        const QString shown = u"Array.prototype.map.call(document.querySelectorAll('nav button'),"
+                              u" function (b) { return b.getBoundingClientRect().width > 0 ? '1' : '0'; })"
+                              u".join('')"_s;
+        // The divider above the entry and the start screen's two tiles, in order.
+        const QString extras = u"['sep', 'tdoc', 'tmeta'].map(function (id) {"
+                               u" return document.getElementById(id).getBoundingClientRect().width > 0 ? '1' : '0';"
+                               u" }).join('')"_s;
+        QTRY_COMPARE_WITH_TIMEOUT(runJs(page, shown).toString(), u"1111011"_s, 5000);
+        QCOMPARE(runJs(page, extras).toString(), u"010"_s);
+        runJs(page, u"window.__whatsieSetHideMetaAi(false)"_s);
+        QCOMPARE(runJs(page, shown).toString(), u"1111111"_s);
+        QCOMPARE(runJs(page, extras).toString(), u"111"_s);
+        runJs(page, u"window.__whatsieSetHideMetaAi(true)"_s);
+        QCOMPARE(runJs(page, shown).toString(), u"1111011"_s);
+        QCOMPARE(runJs(page, extras).toString(), u"010"_s);
     }
 
     void customCssSourceIsEscapedAndRemovable()
