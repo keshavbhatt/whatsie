@@ -1,7 +1,9 @@
 #pragma once
 
 #include <QObject>
+#include <QPointer>
 #include <QWebEngineNotification>
+#include <QWebEngineProfile>
 
 #include <memory>
 #include <unordered_map>
@@ -35,7 +37,10 @@ private:
     void handleActivated(quint64 id);
     void handleClosed(quint64 id);
 
-    WebProfile& m_profile;
+    // Guarded: at shutdown the web view, which owns the profile, is destroyed
+    // before this object, and the destructor used to call into the dead profile
+    // (an intermittent crash on exit, #410).
+    QPointer<QWebEngineProfile> m_profile;
     core::NotificationService& m_service;
     std::unordered_map<quint64, std::unique_ptr<QWebEngineNotification>> m_active;
 };

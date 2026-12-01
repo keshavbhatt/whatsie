@@ -58,6 +58,9 @@ whatsie_add_test(tst_identicon           tst_identicon.cpp           whatsie_cor
 whatsie_add_test(tst_notification_service tst_notification_service.cpp whatsie_core GUI)
 # platform
 whatsie_add_test(tst_launcher_badge      tst_launcher_badge.cpp      whatsie_platform)
+if(LINUX) # the watch is a no-op stub elsewhere
+    whatsie_add_test(tst_gpu_stderr_watch tst_gpu_stderr_watch.cpp  whatsie_platform)
+endif()
 if(LINUX)
     whatsie_add_test(tst_freedesktop_notifier tst_freedesktop_notifier.cpp whatsie_platform GUI)
 endif()
@@ -71,3 +74,7 @@ target_link_libraries(tst_web_scripts PRIVATE Qt6::Qml)
 whatsie_add_test(tst_cli_options         tst_cli_options.cpp         whatsie_app)
 whatsie_add_test(tst_single_instance     tst_single_instance.cpp     whatsie_app)
 whatsie_add_test(tst_smoke               tst_smoke.cpp               whatsie_ui  GUI)
+# glibc then scribbles over freed memory, so a use-after-free while the window
+# is torn down crashes the smoke test every time instead of now and then (#410).
+set_property(TEST tst_smoke APPEND PROPERTY ENVIRONMENT "MALLOC_PERTURB_=165")
+whatsie_add_test(tst_more_apps           tst_more_apps.cpp           whatsie_ui  GUI)

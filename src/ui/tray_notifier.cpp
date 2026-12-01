@@ -15,14 +15,20 @@ TrayNotifier::TrayNotifier(TrayController& tray, QObject* parent)
     : core::INotifier(parent)
     , m_tray(tray)
 {
-    if (QSystemTrayIcon* icon = m_tray.systemTrayIcon()) {
+    // The icon can be created after us (a tray that appears late, #419) or be
+    // replaced when the "hide tray icon" setting is toggled.
+    auto watch = [this](QSystemTrayIcon* icon) {
         connect(icon, &QSystemTrayIcon::messageClicked, this, [this] {
             if (m_current != 0) {
                 Q_EMIT activated(m_current);
                 Q_EMIT closed(std::exchange(m_current, 0));
             }
         });
+    };
+    if (QSystemTrayIcon* icon = m_tray.systemTrayIcon()) {
+        watch(icon);
     }
+    connect(&m_tray, &TrayController::trayIconCreated, this, watch);
 }
 
 bool TrayNotifier::isAvailable() const

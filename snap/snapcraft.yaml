@@ -15,7 +15,8 @@ icon: snap/gui/icon.svg
 
 platforms:
   amd64:
-  arm64:
+  # arm64 is off while KDE publishes no arm64 kde-qt6-core24-sdk, which the
+  # kde-neon-6 extension needs to build. Add it back when the SDK returns.
 
 apps:
   whatsie:
@@ -66,6 +67,7 @@ parts:
       - hunspell-es
       - hunspell-it
       - hunspell-ru
+      - hunspell-uk
     stage-packages:
       - libdrm2
       # libqxcb links against it; without it the snap does not start (W#320).

@@ -1,6 +1,11 @@
 #include "ui/lock_screen.h"
 
+#include "AppCatalog.h"
+#include "MoreAppsDialog.h"
+
 #include <QEasingCurve>
+#include <QEvent>
+#include <QHideEvent>
 #include <QFrame>
 #include <QGraphicsOpacityEffect>
 #include <QHBoxLayout>
@@ -12,7 +17,9 @@
 #include <QParallelAnimationGroup>
 #include <QPropertyAnimation>
 #include <QPushButton>
+#include <QApplication>
 #include <QShowEvent>
+#include <QTimer>
 #include <QVBoxLayout>
 
 using namespace Qt::StringLiterals;
@@ -74,14 +81,31 @@ LockScreen::LockScreen(QWidget* parent)
     card->addWidget(m_unlock, 0, Qt::AlignHCenter);
     card->addWidget(m_status);
 
-    // Centre the card without stretching it across the whole view.
+    // "More apps from Ktechpit": one quiet link under the card, in the text colour
+    // (the palette's blue is too faint on the light doodle), that opens the full
+    // list. Nothing to look at until someone asks for it.
+    m_appsLink = new QPushButton(tr("More apps from Ktechpit"), this);
+    m_appsLink->setObjectName(u"lockMoreAppsLink"_s);
+    m_appsLink->setCursor(Qt::PointingHandCursor);
+    m_appsLink->setAutoDefault(false);
+    m_appsLink->hide(); // until MainWindow says otherwise
+    connect(m_appsLink, &QPushButton::clicked, this, &LockScreen::openOtherApps);
+    connect(ktechpit::AppCatalog::instance(), &ktechpit::AppCatalog::changed, this,
+            &LockScreen::updateOtherAppsVisibility);
+    connect(ktechpit::AppCatalog::instance(), &ktechpit::AppCatalog::enabledChanged, this,
+            &LockScreen::updateOtherAppsVisibility);
+
+    // Centre the card, with the link under it, without stretching either.
     auto* row = new QHBoxLayout;
     row->addStretch();
     row->addWidget(m_card);
     row->addStretch();
     auto* outer = new QVBoxLayout(this);
+    outer->setSpacing(0);
     outer->addStretch();
     outer->addLayout(row);
+    outer->addSpacing(18);
+    outer->addWidget(m_appsLink, 0, Qt::AlignHCenter);
     outer->addStretch();
 
     // A light-recoloured copy of the doodle for dark themes: the shipped strokes
@@ -124,6 +148,8 @@ void LockScreen::showEvent(QShowEvent* event)
         layout()->activate();
     }
     animateIn();
+    // Watch focus coming back to the window only while the lock is up (see eventFilter()).
+    qApp->installEventFilter(this);
 }
 
 void LockScreen::animateIn()
@@ -147,6 +173,7 @@ void LockScreen::animateIn()
 
     auto* group = new QParallelAnimationGroup(this);
     group->addAnimation(fade);
+    fadeOtherApps(group, 0.0, 1.0, 320);
 
     // Only add the upward-glide when the card already has a real, laid-out
     // geometry; animating "geometry" from a zero rect (very first show, before
@@ -190,6 +217,7 @@ void LockScreen::playDismiss()
 
     auto* group = new QParallelAnimationGroup(this);
     group->addAnimation(fade);
+    fadeOtherApps(group, 1.0, 0.0, 300);
 
     const QRect home = m_card->geometry();
     const bool hasHome = home.isValid() && home.width() > 0 && home.height() > 0;
@@ -212,6 +240,78 @@ void LockScreen::playDismiss()
         Q_EMIT dismissed();
     });
     group->start(QAbstractAnimation::DeleteWhenStopped);
+}
+
+void LockScreen::fadeOtherApps(QAnimationGroup* group, qreal from, qreal to, int duration)
+{
+    if (m_appsLink->isHidden()) {
+        return;
+    }
+    // Attached only for the animation, as for the card (see animateIn()).
+    auto* effect = new QGraphicsOpacityEffect(m_appsLink);
+    m_appsLink->setGraphicsEffect(effect);
+    effect->setOpacity(from);
+    auto* fade = new QPropertyAnimation(effect, "opacity", group);
+    fade->setDuration(duration);
+    fade->setStartValue(from);
+    fade->setEndValue(to);
+    fade->setEasingCurve(to > from ? QEasingCurve::OutCubic : QEasingCurve::InCubic);
+    group->addAnimation(fade);
+    connect(group, &QAnimationGroup::finished, m_appsLink, [this, effect] {
+        if (m_appsLink->graphicsEffect() == effect) {
+            m_appsLink->setGraphicsEffect(nullptr);
+        }
+    });
+}
+
+void LockScreen::setOtherAppsVisible(bool visible)
+{
+    m_appsWanted = visible;
+    updateOtherAppsVisibility();
+}
+
+void LockScreen::updateOtherAppsVisibility()
+{
+    const ktechpit::AppCatalog* catalog = ktechpit::AppCatalog::instance();
+    m_appsLink->setVisible(m_appsWanted && catalog->isEnabled() && !catalog->allApps().isEmpty());
+}
+
+void LockScreen::openOtherApps()
+{
+    if (const ktechpit::AppCatalog::ShowAll& showAll = ktechpit::AppCatalog::instance()->showAll()) {
+        showAll(u"lock"_s, window());
+        return;
+    }
+    ktechpit::MoreAppsDialog dialog(u"lock"_s, window());
+    dialog.exec();
+}
+
+void LockScreen::hideEvent(QHideEvent* event)
+{
+    QWidget::hideEvent(event);
+    qApp->removeEventFilter(this);
+}
+
+bool LockScreen::eventFilter(QObject* watched, QEvent* event)
+{
+    // A dialog over the lock screen (the full list) can leave the window's content
+    // unpainted when it closes: on the GPU-composited window (the web view makes
+    // it one) only the widgets that repaint themselves came back, the rest stayed
+    // black. Repaint the whole lock screen whenever its window becomes active again.
+    if (event->type() == QEvent::WindowActivate && watched == window()) {
+        QTimer::singleShot(0, this, [this] { update(); });
+    }
+    // Coming back to the window (from the list, a browser or a store) with focus
+    // on the link would make Enter open the list again instead of unlocking: hand
+    // focus back to the passcode. Tabbing to the link is left alone.
+    if (event->type() == QEvent::FocusIn
+        && static_cast<QFocusEvent*>(event)->reason() == Qt::ActiveWindowFocusReason) {
+        auto* widget = qobject_cast<QWidget*>(watched);
+        if (widget == m_appsLink && m_input->isEnabled()) {
+            QTimer::singleShot(0, m_input, [input = m_input] { input->setFocus(); });
+        }
+    }
+    return QWidget::eventFilter(watched, event);
 }
 
 void LockScreen::submit()

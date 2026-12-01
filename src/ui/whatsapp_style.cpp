@@ -158,6 +158,27 @@ QListView::item, QTreeView::item, QListWidget::item { padding: 4px; border-radiu
 QListView::item:selected, QTreeView::item:selected, QListWidget::item:selected {
     background: {{accent}}; color: #ffffff;
 }
+/* More apps from Ktechpit (the KtechpitApps module). Cards and the full list sit
+   on the panel colour: on the light theme's dialog background their grey text and
+   blue links are too faint. About holds its strip in a box like a group box. */
+QFrame#ktechpitAppCard {
+    background: {{panel}}; border: 1px solid {{border}}; border-radius: 8px;
+}
+QFrame#ktechpitAppCard:hover { background: {{hover}}; }
+QDialog#ktechpitMoreAppsDialog { background: {{panel}}; }
+QFrame#aboutMoreApps {
+    background: {{panel}}; border: 1px solid {{border}}; border-radius: 12px;
+}
+/* The lock screen's link to the full list: plain text in the text colour (the
+   palette's blue is too faint on the light doodle), underlined on hover or focus. */
+QPushButton#lockMoreAppsLink,
+QPushButton#lockMoreAppsLink:hover,
+QPushButton#lockMoreAppsLink:pressed,
+QPushButton#lockMoreAppsLink:focus {
+    background: transparent; border: none; color: {{text}};
+    padding: 2px 6px; min-height: 0; font-weight: 400;
+}
+QPushButton#lockMoreAppsLink:hover, QPushButton#lockMoreAppsLink:focus { text-decoration: underline; }
 )qss";
 
 } // namespace

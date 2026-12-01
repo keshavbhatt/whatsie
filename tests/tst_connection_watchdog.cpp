@@ -64,6 +64,62 @@ private Q_SLOTS:
         QVERIFY(p.shouldReload(120s));
     }
 
+    // Issue #423: the page's "up" report can go missing. A reload that loads
+    // WhatsApp must end the reloading on its own.
+    void pageLoadEndsTheReloadingWithoutAnUpReport()
+    {
+        ConnectionWatchdogPolicy p(20s, 3, 15s, 60s);
+        p.setConnected(false, 0ms);
+        QVERIFY(p.shouldReload(20s));
+        p.noteReload(20s);
+        p.pageLoaded(23s);
+        QVERIFY(p.isConnected());
+        QVERIFY(!p.shouldReload(43s));
+        QVERIFY(!p.shouldReload(1h)); // never again while nothing reports "down"
+    }
+
+    void dropRightAfterPageLoadContinuesTheEpisode()
+    {
+        // A page that loads but loses the link again at once is not a fresh
+        // episode: the reload count and cooldown carry over, so it ends up on
+        // the slow cadence instead of reloading every grace period.
+        ConnectionWatchdogPolicy p(20s, 2, 15s, 60s);
+        p.setConnected(false, 0ms);
+        p.noteReload(20s);
+        p.pageLoaded(22s);
+        p.setConnected(false, 25s);
+        QCOMPARE(p.reloadsThisEpisode(), 1);
+        QVERIFY(!p.shouldReload(40s)); // grace since the new drop
+        QVERIFY(p.shouldReload(45s));
+        p.noteReload(45s); // fast cap reached
+        p.pageLoaded(47s);
+        p.setConnected(false, 50s);
+        QCOMPARE(p.reloadsThisEpisode(), 2);
+        QVERIFY(!p.shouldReload(75s)); // grace over, but inside the slow window
+        QVERIFY(p.shouldReload(105s));
+    }
+
+    void dropLongAfterPageLoadIsAFreshEpisode()
+    {
+        ConnectionWatchdogPolicy p(20s, 2, 15s, 60s);
+        p.setConnected(false, 0ms);
+        p.noteReload(20s);
+        p.noteReload(40s);
+        p.pageLoaded(42s);
+        p.setConnected(false, 42s + 60s); // stayed up for a slow-retry window
+        QCOMPARE(p.reloadsThisEpisode(), 0);
+        QVERIFY(p.shouldReload(42s + 80s));
+    }
+
+    void pageLoadWhileConnectedChangesNothing()
+    {
+        ConnectionWatchdogPolicy p(20s, 2, 15s, 60s);
+        p.pageLoaded(5s);
+        p.setConnected(false, 10s);
+        QCOMPARE(p.reloadsThisEpisode(), 0);
+        QVERIFY(p.shouldReload(30s));
+    }
+
     void networkReturnGrantsAnotherAttemptAfterCap()
     {
         ConnectionWatchdogPolicy p(20s, 1, 15s);

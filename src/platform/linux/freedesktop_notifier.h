@@ -28,12 +28,14 @@ public:
 private Q_SLOTS:
     // String-based slots: QDBusConnection::connect() only accepts SLOT() names.
     void onActionInvoked(uint dbusId, const QString& actionKey);
+    void onActivationToken(uint dbusId, const QString& token);
     void onNotificationClosed(uint dbusId, uint reason);
 
 private:
     QDBusConnection m_bus;
     QHash<quint32, quint64> m_localByDBus;
     QHash<quint64, quint32> m_dbusByLocal;
+    QHash<quint32, QString> m_tokenByDBus; ///< sent just before ActionInvoked
 };
 
 } // namespace whatsie::platform::linux_
