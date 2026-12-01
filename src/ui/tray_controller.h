@@ -32,6 +32,9 @@ public:
     ~TrayController() override;
 
     [[nodiscard]] bool isAvailable() const;
+    /// No tray yet, but still looking for one: it may appear shortly, as when
+    /// Whatsie is started at login before the panel (#419).
+    [[nodiscard]] bool isWaitingForTray() const;
     [[nodiscard]] QSystemTrayIcon* systemTrayIcon() const { return m_tray; }
     void setUnreadCount(int count);
     /// Called by the window when its visibility changes, to relabel the
@@ -48,9 +51,17 @@ Q_SIGNALS:
     /// Left click: toggle when the setting says so, otherwise just show.
     void toggleRequested();
     void showRequested();
+    /// A tray that was missing at start-up has appeared and the icon is shown.
+    void becameAvailable();
+    /// A tray icon object was created (at start-up, later, or after the "hide
+    /// tray icon" setting was turned off again).
+    void trayIconCreated(QSystemTrayIcon* icon);
 
 private:
     void buildMenu();
+    void createTray();
+    void waitForTray();
+    void stopWaitingForTray();
     QMenu* buildDndMenu();
     void reloadBaseImage();
     void rebuildIcon();
@@ -62,6 +73,8 @@ private:
     core::DndController& m_dnd;
     Actions& m_actions;
     QSystemTrayIcon* m_tray = nullptr;
+    QTimer* m_waitTimer = nullptr;
+    int m_waitTicks = 0;
     QMenu* m_menu = nullptr;
     QAction* m_dndOff = nullptr;
     QImage m_baseImage;

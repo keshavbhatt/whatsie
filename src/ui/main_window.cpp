@@ -47,6 +47,7 @@
 #include <QWebEnginePermission>
 
 #include <chrono>
+#include <utility>
 
 using namespace Qt::StringLiterals;
 
@@ -54,6 +55,8 @@ namespace whatsie::ui {
 
 namespace {
 constexpr QSize kDefaultSize(1100, 720);
+// How long a start-in-tray launch waits for a tray that is not there yet.
+constexpr std::chrono::seconds kTrayStartWait{8};
 constexpr QSize kBaseMinimumSize(520, 440);
 
 // WhatsApp Web's own startup/loading background. The web page is painted with
@@ -225,6 +228,33 @@ void MainWindow::start(bool startHidden)
         maybeShowGpuFallbackNotice();
         return;
     }
+    if (startHidden && m_tray->isWaitingForTray()) {
+        // Asked to start in the tray, but the tray is not there yet: at login
+        // Whatsie can start before the panel does. Give it a moment rather than
+        // putting the window up; if no tray turns up, show the window after
+        // all, so it is never left without a way to reach it (#419).
+        qCInfo(lcUi) << "start in tray requested but no tray yet; waiting for one";
+        m_awaitingTray = true;
+        m_tray->setWindowVisible(false);
+        connect(m_tray, &TrayController::becameAvailable, this, [this] {
+            if (std::exchange(m_awaitingTray, false)) {
+                qCInfo(lcUi) << "tray appeared; staying hidden in tray";
+                maybeShowGpuFallbackNotice();
+            }
+        });
+        QTimer::singleShot(kTrayStartWait, this, [this] {
+            if (std::exchange(m_awaitingTray, false)) {
+                qCInfo(lcUi) << "no tray appeared; showing the window";
+                showStartWindow();
+            }
+        });
+        return;
+    }
+    showStartWindow();
+}
+
+void MainWindow::showStartWindow()
+{
     show();
     if (m_locked) {
         m_lockScreen->reset();
@@ -294,6 +324,7 @@ void MainWindow::closeEvent(QCloseEvent* event)
 void MainWindow::showEvent(QShowEvent* event)
 {
     QMainWindow::showEvent(event);
+    m_awaitingTray = false; // shown some other way while waiting for the tray
     m_tray->setWindowVisible(true);
 }
 
