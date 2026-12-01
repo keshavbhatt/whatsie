@@ -1,5 +1,6 @@
 #include "platform/linux/portal_notifier.h"
 
+#include "platform/linux/activation_token.h"
 #include "platform/logging.h"
 
 #include <QBuffer>
@@ -96,7 +97,6 @@ void PortalNotifier::close(quint64 id)
 
 void PortalNotifier::onActionInvoked(const QString& id, const QString& action, const QVariantList& parameters)
 {
-    Q_UNUSED(parameters)
     if (!id.startsWith(u"whatsie-"_s)) {
         return;
     }
@@ -106,6 +106,7 @@ void PortalNotifier::onActionInvoked(const QString& id, const QString& action, c
         return;
     }
     qCDebug(lcPlatform) << "portal action" << action << "on notification" << local;
+    offerActivationToken(activationTokenFromPortalParameters(parameters));
     Q_EMIT activated(local);
     m_active.remove(local);
     Q_EMIT closed(local);

@@ -42,8 +42,18 @@
                 return; // never report the link down before the user is logged in
             }
             reported = up;
-            if (api.bridge) {
-                api.bridge.connectionChanged(up);
+            // The socket can open before the bridge has connected. Hand the
+            // report over once it has, unless the state changed again meanwhile;
+            // a lost "up" left C++ reloading a working page forever (#423).
+            var send = function (bridge) {
+                if (reported === up) {
+                    bridge.connectionChanged(up);
+                }
+            };
+            if (typeof api.whenBridge === 'function') {
+                api.whenBridge(send);
+            } else if (api.bridge) {
+                send(api.bridge);
             }
         }
         function Patched(url, protocols) {

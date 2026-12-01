@@ -86,6 +86,7 @@ WebView::WebView(core::Settings& settings, core::ThemeService& theme, QWidget* p
         if (ok) {
             if (url().scheme() != u"data"_s) {
                 m_showingError = false; // a real page loaded; our error page is a data: URL
+                handlePageLoaded();
             }
             m_crashPolicy.onLoadSucceeded();
             applyBlurLive();
@@ -215,6 +216,22 @@ void WebView::handleConnectionChanged(bool up)
     } else {
         m_watchdogTimer->start();
     }
+}
+
+// WhatsApp Web loaded, so the network reached it: end the watchdog's "down"
+// state here instead of waiting for the page to report its socket open. That
+// report can go missing, and the watchdog then reloaded a working page every
+// minute until Whatsie was restarted (#423). If the link really is still down,
+// the page reports it again and the watchdog carries on.
+void WebView::handlePageLoaded()
+{
+    if (m_watchdog.isConnected()) {
+        return;
+    }
+    qCInfo(lcWeb) << "WhatsApp loaded; treating the connection as up";
+    m_watchdog.pageLoaded(std::chrono::milliseconds(m_clock.elapsed()));
+    m_watchdogTimer->stop();
+    Q_EMIT connectionChanged(true);
 }
 
 void WebView::showLoadError(const QWebEngineLoadingInfo& info)

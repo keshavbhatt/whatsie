@@ -87,6 +87,7 @@ private:
     void handleTitleChanged(const QString& title);
     void handleRenderProcessTerminated(QWebEnginePage::RenderProcessTerminationStatus status, int exitCode);
     void handleConnectionChanged(bool up);
+    void handlePageLoaded();
     void showLoadError(const QWebEngineLoadingInfo& info);
     void checkWatchdog();
     void applyBlurLive();

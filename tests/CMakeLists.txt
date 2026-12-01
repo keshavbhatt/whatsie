@@ -75,5 +75,8 @@ target_link_libraries(tst_web_scripts PRIVATE Qt6::Qml)
 whatsie_add_test(tst_cli_options         tst_cli_options.cpp         whatsie_app)
 whatsie_add_test(tst_single_instance     tst_single_instance.cpp     whatsie_app)
 whatsie_add_test(tst_smoke               tst_smoke.cpp               whatsie_ui  GUI)
+# glibc then scribbles over freed memory, so a use-after-free while the window
+# is torn down crashes the smoke test every time instead of now and then (#410).
+set_property(TEST tst_smoke APPEND PROPERTY ENVIRONMENT "MALLOC_PERTURB_=165")
 whatsie_add_test(tst_diagnostics          tst_diagnostics.cpp          whatsie_ui  GUI)
 whatsie_add_test(tst_more_apps           tst_more_apps.cpp           whatsie_ui  GUI)
