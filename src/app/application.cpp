@@ -10,6 +10,7 @@
 #include "core/spellcheck.h"
 #include "core/storage_policy.h"
 #include "core/theme/theme_service.h"
+#include "core/timezone.h"
 #include "platform/platform_info.h"
 
 #include <QDir>
@@ -184,6 +185,11 @@ void Application::markGpuStable()
 void Application::applyChromiumFlags()
 {
     // Must happen before the first QWebEngineProfile is created (FEATURES P6).
+    if (const QByteArray zone = core::applyTimeZoneOverride(m_settings->timeZone()); !zone.isEmpty()) {
+        qCInfo(lcApp) << "time zone override:" << zone << "(system:" << core::systemTimeZoneId() << ')';
+    } else if (!m_settings->timeZone().isEmpty()) {
+        qCWarning(lcApp) << "ignoring unknown time zone override:" << m_settings->timeZone();
+    }
     evaluateGpuStability();
     const QString existing = qEnvironmentVariable("QTWEBENGINE_CHROMIUM_FLAGS");
     QStringList ours = core::chromiumFlags(m_settings->hardwareAcceleration(), m_settings->gpuAutoDisabled(),

@@ -22,9 +22,28 @@ void ConnectionWatchdogPolicy::setConnected(bool connected, ms now)
         m_downSince = ms{-1};
         m_reloads = 0;
         m_lastReload = ms{-1};
+        m_loadedAt = ms{-1};
     } else {
+        // A page load brought the link up without the page confirming it. If it
+        // then stayed up for a full slow-retry window, this drop is a new
+        // episode; if it dropped again sooner, carry on with the old one.
+        if (m_loadedAt.count() >= 0 && now - m_loadedAt >= m_slowRetry) {
+            m_reloads = 0;
+            m_lastReload = ms{-1};
+        }
+        m_loadedAt = ms{-1};
         m_downSince = now;
     }
+}
+
+void ConnectionWatchdogPolicy::pageLoaded(ms now)
+{
+    if (m_connected) {
+        return;
+    }
+    m_connected = true;
+    m_downSince = ms{-1};
+    m_loadedAt = now;
 }
 
 void ConnectionWatchdogPolicy::networkReturned(ms now)

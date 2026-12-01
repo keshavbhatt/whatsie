@@ -36,6 +36,7 @@ inline constexpr QLatin1StringView kMessageBlurLevel{"privacy/messageBlurLevel"}
 
 // appearance/
 inline constexpr QLatin1StringView kTheme{"appearance/theme"};
+inline constexpr QLatin1StringView kCustomCss{"appearance/customCss"};
 
 // notifications/
 inline constexpr QLatin1StringView kNotificationsEnabled{"notifications/enabled"};
@@ -81,6 +82,9 @@ inline constexpr QLatin1StringView kGpuFallbackNotice{"advanced/gpuFallbackNotic
 inline constexpr QLatin1StringView kJsMemoryLimitMb{"advanced/jsMemoryLimitMb"};
 // Drop Chromium's 60 FPS cap so the page renders at the display's refresh rate.
 inline constexpr QLatin1StringView kUncapFrameRate{"advanced/uncapFrameRate"};
+// IANA time-zone id (e.g. "America/Edmonton"); empty follows the system zone.
+// Applied to Chromium at startup, so changing it needs a restart (#403).
+inline constexpr QLatin1StringView kTimeZone{"advanced/timeZone"};
 
 // proxy/ (password is deliberately NOT a key — never persisted)
 inline constexpr QLatin1StringView kProxyMode{"proxy/mode"};
