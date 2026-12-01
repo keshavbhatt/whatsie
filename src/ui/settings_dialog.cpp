@@ -347,8 +347,8 @@ QWidget* SettingsDialog::buildAppearanceTab()
     connect(&m_settings, &core::Settings::customCssChanged, this,
             [this](const QString& path) { m_customCss->setText(path); });
     form->addRow(tr("Custom CSS:"), cssRow);
-    auto* cssNote = new QLabel(tr("Applies to WhatsApp Web on the next reload. Use a local userstyle "
-                                  "such as Catppuccin."),
+    auto* cssNote = new QLabel(tr("Applies to WhatsApp Web on the next reload. The file must be plain "
+                                  "CSS, not a Stylus or LESS userstyle."),
                                page);
     cssNote->setWordWrap(true);
     cssNote->setStyleSheet(u"color: palette(placeholder-text);"_s);

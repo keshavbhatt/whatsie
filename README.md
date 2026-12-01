@@ -132,9 +132,15 @@ pair with the `qwebengine_convert_dict` tool that ships with Qt WebEngine, e.g.
 ## Custom CSS
 
 WhatsApp Web can be restyled without patching Whatsie. In **Settings → Appearance → Custom CSS**,
-pick a local `.css` file; it is injected into `web.whatsapp.com` on the next reload. Use any
-WhatsApp Web userstyle, for example the Catppuccin one:
+pick a local `.css` file; it is injected into `web.whatsapp.com` on the next reload.
 
+The file must be plain CSS. Stylus/LESS userstyles are not valid as-is: the source needs the
+LESS preprocessor and wraps every rule in `@-moz-document domain("web.whatsapp.com") { ... }`,
+which Chromium does not support and drops, so nothing applies. Compile the source and remove
+the `@-moz-document` wrapper first. The `/* ==UserStyle== */` metadata comment can stay, it is
+inert.
+
+For example, Catppuccin's WhatsApp Web style is distributed only as `catppuccin.user.less`:
 <https://github.com/catppuccin/userstyles/tree/main/styles/whatsapp-web>
 
 The CSS is applied only to the page, so the native tray menu and dialogs keep the selected
