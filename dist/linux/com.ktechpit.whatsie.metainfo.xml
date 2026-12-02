@@ -102,6 +102,27 @@
   </content_rating>
 
   <releases>
+    <release version="6.3.0" date="2026-12-02">
+      <description>
+        <p>New features:</p>
+        <ul>
+          <li>Custom CSS: point Whatsie at your own plain CSS file to restyle WhatsApp Web</li>
+          <li>A time zone setting for when message times come out wrong</li>
+          <li>An optional setting to hide the Meta AI button</li>
+          <li>European Portuguese interface translation</li>
+        </ul>
+        <p>Fixes:</p>
+        <ul>
+          <li>Whatsie no longer reloads a working page because it wrongly thinks the connection is lost</li>
+          <li>Clicking a notification restores a minimised window under Wayland</li>
+          <li>The tray icon appears when the tray starts after Whatsie</li>
+          <li>No more occasional crash on exit</li>
+          <li>Unlocking with the passcode no longer freezes the window</li>
+          <li>The Settings button no longer opens a copy of the status viewer</li>
+          <li>Privacy blur covers the chat list again</li>
+        </ul>
+      </description>
+    </release>
     <release version="6.2.0" date="2026-11-10">
       <description>
         <p>New features:</p>
