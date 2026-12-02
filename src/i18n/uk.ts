@@ -229,7 +229,7 @@ Click for details</source>
 <context>
     <name>whatsie::platform::linux_::FreedesktopNotifier</name>
     <message>
-        <location filename="../platform/linux/freedesktop_notifier.cpp" line="74"/>
+        <location filename="../platform/linux/freedesktop_notifier.cpp" line="77"/>
         <source>Open</source>
         <translation>Відкрити</translation>
     </message>
@@ -237,63 +237,63 @@ Click for details</source>
 <context>
     <name>whatsie::ui::AboutDialog</name>
     <message>
-        <location filename="../ui/about_dialog.cpp" line="45"/>
+        <location filename="../ui/about_dialog.cpp" line="48"/>
         <source>%1 | About</source>
         <translation>%1 | Про програму</translation>
     </message>
     <message>
-        <location filename="../ui/about_dialog.cpp" line="57"/>
+        <location filename="../ui/about_dialog.cpp" line="60"/>
         <source>WhatsApp Web client for Linux Desktop</source>
         <translation>Клієнт WhatsApp Web для Linux</translation>
     </message>
     <message>
-        <location filename="../ui/about_dialog.cpp" line="60"/>
+        <location filename="../ui/about_dialog.cpp" line="63"/>
         <source>Version %1</source>
         <translation>Версія %1</translation>
     </message>
     <message>
-        <location filename="../ui/about_dialog.cpp" line="64"/>
+        <location filename="../ui/about_dialog.cpp" line="67"/>
         <source>&lt;b&gt;Designed &amp;amp; Developed by:&lt;/b&gt; Keshav Bhatt&lt;br&gt;&lt;b&gt;Website:&lt;/b&gt; &lt;a href=&quot;%1&quot;&gt;ktechpit.com&lt;/a&gt;</source>
         <translation>&lt;b&gt;Дизайн &amp;amp; розробка:&lt;/b&gt; Keshav Bhatt&lt;br&gt;&lt;b&gt;Вебсайт:&lt;/b&gt; &lt;a href=&quot;%1&quot;&gt;ktechpit.com&lt;/a&gt;</translation>
     </message>
     <message>
-        <location filename="../ui/about_dialog.cpp" line="97"/>
+        <location filename="../ui/about_dialog.cpp" line="100"/>
         <source>Donate PayPal</source>
         <translation>Підтримати через PayPal</translation>
     </message>
     <message>
-        <location filename="../ui/about_dialog.cpp" line="98"/>
+        <location filename="../ui/about_dialog.cpp" line="101"/>
         <source>Rate in Store</source>
         <translation>Оцінити в магазині</translation>
     </message>
     <message>
-        <location filename="../ui/about_dialog.cpp" line="99"/>
+        <location filename="../ui/about_dialog.cpp" line="102"/>
         <source>Source Code</source>
         <translation>Вихідний код</translation>
     </message>
     <message>
-        <location filename="../ui/about_dialog.cpp" line="121"/>
-        <location filename="../ui/about_dialog.cpp" line="166"/>
+        <location filename="../ui/about_dialog.cpp" line="124"/>
+        <location filename="../ui/about_dialog.cpp" line="172"/>
         <source>Show Debug Info</source>
         <translation>Показати діагностичну інформацію</translation>
     </message>
     <message>
-        <location filename="../ui/about_dialog.cpp" line="126"/>
+        <location filename="../ui/about_dialog.cpp" line="129"/>
         <source>Copy</source>
         <translation>Копіювати</translation>
     </message>
     <message>
-        <location filename="../ui/about_dialog.cpp" line="128"/>
+        <location filename="../ui/about_dialog.cpp" line="131"/>
         <source>Copies versions, paths and recent log lines for a bug report. No messages are included.</source>
         <translation>Копіює версії, шляхи та останні рядки журналу для звіту про помилку. Повідомлення не додаються.</translation>
     </message>
     <message>
-        <location filename="../ui/about_dialog.cpp" line="130"/>
+        <location filename="../ui/about_dialog.cpp" line="133"/>
         <source>Report a bug…</source>
         <translation>Повідомити про помилку…</translation>
     </message>
     <message>
-        <location filename="../ui/about_dialog.cpp" line="166"/>
+        <location filename="../ui/about_dialog.cpp" line="172"/>
         <source>Hide Debug Info</source>
         <translation>Сховати діагностичну інформацію</translation>
     </message>
@@ -384,67 +384,67 @@ Click for details</source>
 <context>
     <name>whatsie::ui::BugReportDialog</name>
     <message>
-        <location filename="../ui/bug_report_dialog.cpp" line="35"/>
+        <location filename="../ui/bug_report_dialog.cpp" line="38"/>
         <source>Report a bug</source>
         <translation>Повідомити про помилку</translation>
     </message>
     <message>
-        <location filename="../ui/bug_report_dialog.cpp" line="39"/>
+        <location filename="../ui/bug_report_dialog.cpp" line="42"/>
         <source>A pre-filled GitHub issue will open in your browser. The diagnostics are copied to your clipboard — paste them in at the end of the issue. No messages or chats are included.</source>
         <translation>У браузері відкриється заздалегідь заповнене звернення на GitHub. Діагностичні дані скопійовано в буфер обміну — вставте їх у кінці звернення. Повідомлення та чати не додаються.</translation>
     </message>
     <message>
-        <location filename="../ui/bug_report_dialog.cpp" line="44"/>
+        <location filename="../ui/bug_report_dialog.cpp" line="47"/>
         <source>Title</source>
         <translation>Заголовок</translation>
     </message>
     <message>
-        <location filename="../ui/bug_report_dialog.cpp" line="47"/>
+        <location filename="../ui/bug_report_dialog.cpp" line="50"/>
         <source>Short summary of the problem</source>
         <translation>Короткий опис проблеми</translation>
     </message>
     <message>
-        <location filename="../ui/bug_report_dialog.cpp" line="49"/>
+        <location filename="../ui/bug_report_dialog.cpp" line="52"/>
         <source>What happened?</source>
         <translation>Що сталося?</translation>
     </message>
     <message>
-        <location filename="../ui/bug_report_dialog.cpp" line="52"/>
+        <location filename="../ui/bug_report_dialog.cpp" line="55"/>
         <source>e.g. The window turns black after I close a chat, and only a restart fixes it.</source>
         <translation>напр. Вікно стає чорним після закриття чату, і допомагає лише перезапуск.</translation>
     </message>
     <message>
-        <location filename="../ui/bug_report_dialog.cpp" line="55"/>
+        <location filename="../ui/bug_report_dialog.cpp" line="58"/>
         <source>Include the last crash report</source>
         <translation>Додати останній звіт про збій</translation>
     </message>
     <message>
-        <location filename="../ui/bug_report_dialog.cpp" line="64"/>
+        <location filename="../ui/bug_report_dialog.cpp" line="67"/>
         <source>Copy diagnostics</source>
         <translation>Копіювати діагностику</translation>
     </message>
     <message>
-        <location filename="../ui/bug_report_dialog.cpp" line="65"/>
+        <location filename="../ui/bug_report_dialog.cpp" line="68"/>
         <source>Open GitHub Issue</source>
         <translation>Відкрити звернення на GitHub</translation>
     </message>
     <message>
-        <location filename="../ui/bug_report_dialog.cpp" line="68"/>
+        <location filename="../ui/bug_report_dialog.cpp" line="71"/>
         <source>Close</source>
         <translation>Закрити</translation>
     </message>
     <message>
-        <location filename="../ui/bug_report_dialog.cpp" line="101"/>
+        <location filename="../ui/bug_report_dialog.cpp" line="104"/>
         <source>Diagnostics copied to the clipboard.</source>
         <translation>Діагностичні дані скопійовано в буфер обміну.</translation>
     </message>
     <message>
-        <location filename="../ui/bug_report_dialog.cpp" line="109"/>
+        <location filename="../ui/bug_report_dialog.cpp" line="112"/>
         <source>A GitHub issue is opening in your browser. Paste your clipboard (Ctrl+V) at the end of the issue to attach the diagnostics.</source>
         <translation>У браузері відкривається звернення на GitHub. Вставте вміст буфера обміну (Ctrl+V) у кінці звернення, щоб додати діагностичні дані.</translation>
     </message>
     <message>
-        <location filename="../ui/bug_report_dialog.cpp" line="114"/>
+        <location filename="../ui/bug_report_dialog.cpp" line="117"/>
         <source>Couldn&apos;t open the browser automatically. Your report is on the clipboard — open this URL and paste it in:
 %1</source>
         <translation>Не вдалося автоматично відкрити браузер. Ваш звіт у буфері обміну — відкрийте цю адресу та вставте його:
@@ -677,12 +677,12 @@ Click for details</source>
 <context>
     <name>whatsie::ui::MainWindow</name>
     <message>
-        <location filename="../ui/main_window.cpp" line="242"/>
+        <location filename="../ui/main_window.cpp" line="272"/>
         <source>Hardware acceleration turned off</source>
         <translation>Апаратне прискорення вимкнено</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.cpp" line="243"/>
+        <location filename="../ui/main_window.cpp" line="273"/>
         <source>Whatsie hit a graphics-driver problem — often when a screen share is stopped — and switched to software rendering so it stays stable.
 
 Everything still works; you can turn hardware acceleration back on in Settings → Advanced.</source>
@@ -691,37 +691,37 @@ Everything still works; you can turn hardware acceleration back on in Settings �
 Усе працює як і раніше; апаратне прискорення можна знову ввімкнути в розділі «Налаштування → Додатково».</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.cpp" line="373"/>
+        <location filename="../ui/main_window.cpp" line="404"/>
         <source>Press Esc or F11 to exit full screen</source>
         <translation>Натисніть Esc або F11, щоб вийти з повноекранного режиму</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.cpp" line="415"/>
+        <location filename="../ui/main_window.cpp" line="446"/>
         <source>Cannot open chat</source>
         <translation>Не вдається відкрити чат</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.cpp" line="416"/>
+        <location filename="../ui/main_window.cpp" line="447"/>
         <source>&quot;%1&quot; is not a phone number or WhatsApp link.</source>
         <translation>«%1» не є номером телефону чи посиланням WhatsApp.</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.cpp" line="431"/>
+        <location filename="../ui/main_window.cpp" line="462"/>
         <source>New chat</source>
         <translation>Новий чат</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.cpp" line="431"/>
+        <location filename="../ui/main_window.cpp" line="462"/>
         <source>Phone number with country code, or a wa.me link:</source>
         <translation>Номер телефону з кодом країни або посилання wa.me:</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.cpp" line="500"/>
+        <location filename="../ui/main_window.cpp" line="531"/>
         <source>Screen lock</source>
         <translation>Блокування екрана</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.cpp" line="500"/>
+        <location filename="../ui/main_window.cpp" line="531"/>
         <source>Set a passcode first to use the lock.
 
 Open Settings now?</source>
@@ -730,17 +730,17 @@ Open Settings now?</source>
 Відкрити налаштування зараз?</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.cpp" line="592"/>
+        <location filename="../ui/main_window.cpp" line="623"/>
         <source>Incorrect passcode.</source>
         <translation>Неправильний код доступу.</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.cpp" line="670"/>
+        <location filename="../ui/main_window.cpp" line="701"/>
         <source>WhatsApp Web keeps crashing</source>
         <translation>WhatsApp Web постійно аварійно завершується</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.cpp" line="671"/>
+        <location filename="../ui/main_window.cpp" line="702"/>
         <source>The page&apos;s render process has crashed several times in a row.
 
 Reload to try again, or quit. If this keeps happening, use Settings → Privacy &amp; Advanced to find the log.</source>
@@ -749,12 +749,12 @@ Reload to try again, or quit. If this keeps happening, use Settings → Privacy 
 Перезавантажте, щоб спробувати ще раз, або вийдіть. Якщо це повторюється, знайдіть журнал у розділі «Налаштування → Конфіденційність і додаткові».</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.cpp" line="693"/>
+        <location filename="../ui/main_window.cpp" line="724"/>
         <source>Log out and clear session?</source>
         <translation>Вийти та очистити сеанс?</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.cpp" line="694"/>
+        <location filename="../ui/main_window.cpp" line="725"/>
         <source>This removes the WhatsApp session and all cached data from this computer. Whatsie will quit; when you start it again you link your phone with the QR code.
 
 Your downloaded files are kept.</source>
@@ -763,12 +763,12 @@ Your downloaded files are kept.</source>
 Завантажені файли буде збережено.</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.cpp" line="707"/>
+        <location filename="../ui/main_window.cpp" line="738"/>
         <source>Cannot clear session</source>
         <translation>Не вдається очистити сеанс</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.cpp" line="707"/>
+        <location filename="../ui/main_window.cpp" line="738"/>
         <source>Could not write %1.</source>
         <translation>Не вдалося записати %1.</translation>
     </message>
@@ -893,44 +893,44 @@ Your downloaded files are kept.</source>
 <context>
     <name>whatsie::ui::SettingsDialog</name>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="72"/>
-        <location filename="../ui/settings_dialog.cpp" line="90"/>
+        <location filename="../ui/settings_dialog.cpp" line="75"/>
+        <location filename="../ui/settings_dialog.cpp" line="93"/>
         <source>Settings</source>
         <translation>Налаштування</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="76"/>
+        <location filename="../ui/settings_dialog.cpp" line="79"/>
         <source>General</source>
         <translation>Загальні</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="77"/>
+        <location filename="../ui/settings_dialog.cpp" line="80"/>
         <source>Appearance</source>
         <translation>Вигляд</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="78"/>
+        <location filename="../ui/settings_dialog.cpp" line="81"/>
         <source>Notifications</source>
         <translation>Сповіщення</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="79"/>
+        <location filename="../ui/settings_dialog.cpp" line="82"/>
         <source>Privacy</source>
         <translation>Конфіденційність</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="80"/>
-        <location filename="../ui/settings_dialog.cpp" line="547"/>
+        <location filename="../ui/settings_dialog.cpp" line="83"/>
+        <location filename="../ui/settings_dialog.cpp" line="620"/>
         <source>Advanced</source>
         <translation>Додатково</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="154"/>
+        <location filename="../ui/settings_dialog.cpp" line="196"/>
         <source>Restore defaults</source>
         <translation>Відновити типові</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="155"/>
+        <location filename="../ui/settings_dialog.cpp" line="197"/>
         <source>Reset all settings to their defaults?
 
 Your lock passcode is kept. Some changes take effect after you restart Whatsie.</source>
@@ -939,527 +939,592 @@ Your lock passcode is kept. Some changes take effect after you restart Whatsie.<
 Код доступу блокування буде збережено. Деякі зміни набудуть чинності після перезапуску Whatsie.</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="210"/>
+        <location filename="../ui/settings_dialog.cpp" line="252"/>
         <source>Language</source>
         <translation>Мова</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="213"/>
+        <location filename="../ui/settings_dialog.cpp" line="255"/>
         <source>Automatic (system)</source>
         <translation>Автоматично (як у системі)</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="231"/>
+        <location filename="../ui/settings_dialog.cpp" line="273"/>
         <source>Interface language:</source>
         <translation>Мова інтерфейсу:</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="232"/>
+        <location filename="../ui/settings_dialog.cpp" line="274"/>
         <source>Applies after restarting Whatsie.</source>
         <translation>Застосовується після перезапуску Whatsie.</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="238"/>
+        <location filename="../ui/settings_dialog.cpp" line="280"/>
         <source>Window</source>
         <translation>Вікно</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="241"/>
+        <location filename="../ui/settings_dialog.cpp" line="283"/>
         <source>Minimize to tray</source>
         <translation>Згорнути в трей</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="242"/>
+        <location filename="../ui/settings_dialog.cpp" line="284"/>
         <source>Quit</source>
         <translation>Вийти</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="246"/>
+        <location filename="../ui/settings_dialog.cpp" line="288"/>
         <source>When closing the window:</source>
         <translation>Під час закриття вікна:</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="247"/>
+        <location filename="../ui/settings_dialog.cpp" line="289"/>
         <source>Start hidden in the system tray</source>
         <translation>Запускати прихованим у системному треї</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="251"/>
+        <location filename="../ui/settings_dialog.cpp" line="293"/>
         <source>Left-clicking the tray icon shows/hides the window</source>
         <translation>Клацання лівою кнопкою на значку в треї показує/ховає вікно</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="255"/>
+        <location filename="../ui/settings_dialog.cpp" line="297"/>
         <source>Start Whatsie automatically when I log in</source>
         <translation>Автоматично запускати Whatsie під час входу в систему</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="260"/>
+        <location filename="../ui/settings_dialog.cpp" line="302"/>
         <source>No system tray was detected: the window will never be hidden.</source>
         <translation>Системний трей не виявлено: вікно ніколи не буде приховано.</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="272"/>
+        <location filename="../ui/settings_dialog.cpp" line="314"/>
         <source>System tray</source>
         <translation>Системний трей</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="274"/>
+        <location filename="../ui/settings_dialog.cpp" line="316"/>
         <source>Use a monochrome (symbolic) icon</source>
         <translation>Використовувати монохромний (символьний) значок</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="278"/>
+        <location filename="../ui/settings_dialog.cpp" line="320"/>
         <source>Hide the tray icon</source>
         <translation>Сховати значок у треї</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="281"/>
+        <location filename="../ui/settings_dialog.cpp" line="323"/>
         <source>Dim the icon while disconnected</source>
         <translation>Затемнювати значок, коли немає з&apos;єднання</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="287"/>
+        <location filename="../ui/settings_dialog.cpp" line="329"/>
         <source>Downloads</source>
         <translation>Завантаження</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="291"/>
+        <location filename="../ui/settings_dialog.cpp" line="333"/>
         <source>Change…</source>
         <translation>Змінити…</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="294"/>
+        <location filename="../ui/settings_dialog.cpp" line="336"/>
         <source>Download folder</source>
         <translation>Тека завантажень</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="303"/>
+        <location filename="../ui/settings_dialog.cpp" line="345"/>
         <source>Save files to:</source>
         <translation>Зберігати файли в:</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="304"/>
+        <location filename="../ui/settings_dialog.cpp" line="346"/>
         <source>Always ask where to save</source>
         <translation>Завжди питати, куди зберегти</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="308"/>
+        <location filename="../ui/settings_dialog.cpp" line="350"/>
         <source>Show the Downloads window when a download starts</source>
         <translation>Показувати вікно завантажень, коли починається завантаження</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="323"/>
+        <location filename="../ui/settings_dialog.cpp" line="365"/>
         <source>Follow system</source>
         <translation>Як у системі</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="324"/>
-        <location filename="../ui/settings_dialog.cpp" line="367"/>
+        <location filename="../ui/settings_dialog.cpp" line="366"/>
+        <location filename="../ui/settings_dialog.cpp" line="436"/>
         <source>Light</source>
         <translation>Світла</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="325"/>
+        <location filename="../ui/settings_dialog.cpp" line="367"/>
         <source>Dark</source>
         <translation>Темна</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="328"/>
+        <location filename="../ui/settings_dialog.cpp" line="370"/>
         <source>Theme:</source>
         <translation>Тема:</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="341"/>
+        <location filename="../ui/settings_dialog.cpp" line="373"/>
+        <source>Path to a .css file</source>
+        <translation>Шлях до файлу .css</translation>
+    </message>
+    <message>
+        <location filename="../ui/settings_dialog.cpp" line="375"/>
+        <source>Browse…</source>
+        <translation>Огляд…</translation>
+    </message>
+    <message>
+        <location filename="../ui/settings_dialog.cpp" line="380"/>
+        <source>Select custom CSS</source>
+        <translation>Виберіть власний CSS</translation>
+    </message>
+    <message>
+        <location filename="../ui/settings_dialog.cpp" line="381"/>
+        <source>CSS files (*.css);;All files (*)</source>
+        <translation>Файли CSS (*.css);;Усі файли (*)</translation>
+    </message>
+    <message>
+        <location filename="../ui/settings_dialog.cpp" line="391"/>
+        <source>Custom CSS:</source>
+        <translation>Власний CSS:</translation>
+    </message>
+    <message>
+        <location filename="../ui/settings_dialog.cpp" line="392"/>
+        <source>Applies to WhatsApp Web on the next reload. The file must be plain CSS, not a Stylus or LESS userstyle.</source>
+        <translation>Застосовується до WhatsApp Web під час наступного перезавантаження сторінки. Файл має бути звичайним CSS, а не користувацьким стилем Stylus чи LESS.</translation>
+    </message>
+    <message>
+        <location filename="../ui/settings_dialog.cpp" line="410"/>
         <source>Zoom (normal window):</source>
         <translation>Масштаб (звичайне вікно):</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="348"/>
+        <location filename="../ui/settings_dialog.cpp" line="417"/>
         <source>Zoom (maximized / full screen):</source>
         <translation>Масштаб (розгорнуте / повний екран):</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="350"/>
+        <location filename="../ui/settings_dialog.cpp" line="419"/>
         <source>Smooth scrolling</source>
         <translation>Плавне прокручування</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="360"/>
+        <location filename="../ui/settings_dialog.cpp" line="429"/>
         <source>Scales the whole interface. Applies after restarting Whatsie.</source>
         <translation>Масштабує весь інтерфейс. Застосовується після перезапуску Whatsie.</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="363"/>
+        <location filename="../ui/settings_dialog.cpp" line="432"/>
         <source>Interface scale:</source>
         <translation>Масштаб інтерфейсу:</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="366"/>
-        <location filename="../ui/settings_dialog.cpp" line="554"/>
+        <location filename="../ui/settings_dialog.cpp" line="435"/>
+        <location filename="../ui/settings_dialog.cpp" line="627"/>
         <source>Off</source>
         <translation>Вимк.</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="368"/>
+        <location filename="../ui/settings_dialog.cpp" line="437"/>
         <source>Medium</source>
         <translation>Середнє</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="369"/>
+        <location filename="../ui/settings_dialog.cpp" line="438"/>
         <source>Strong</source>
         <translation>Сильне</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="374"/>
+        <location filename="../ui/settings_dialog.cpp" line="443"/>
         <source>Blur messages until hover:</source>
         <translation>Розмивати повідомлення до наведення:</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="383"/>
+        <location filename="../ui/settings_dialog.cpp" line="445"/>
+        <source>Hide the Meta AI button</source>
+        <translation>Сховати кнопку Meta AI</translation>
+    </message>
+    <message>
+        <location filename="../ui/settings_dialog.cpp" line="456"/>
         <source>Show message notifications</source>
         <translation>Показувати сповіщення про повідомлення</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="388"/>
+        <location filename="../ui/settings_dialog.cpp" line="461"/>
         <source>Play the desktop&apos;s message sound</source>
         <translation>Відтворювати системний звук повідомлення</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="395"/>
+        <location filename="../ui/settings_dialog.cpp" line="468"/>
         <source>Desktop default</source>
         <translation>Типово для системи</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="396"/>
+        <location filename="../ui/settings_dialog.cpp" line="469"/>
         <source> s</source>
         <translation> с</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="399"/>
+        <location filename="../ui/settings_dialog.cpp" line="472"/>
         <source>Hide after:</source>
         <translation>Ховати через:</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="401"/>
+        <location filename="../ui/settings_dialog.cpp" line="474"/>
         <source>Send test notification</source>
         <translation>Надіслати тестове сповіщення</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="405"/>
+        <location filename="../ui/settings_dialog.cpp" line="478"/>
         <source>Temporary Do-not-disturb is in the tray icon menu.</source>
         <translation>Тимчасовий режим «Не турбувати» доступний у меню значка в треї.</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="420"/>
+        <location filename="../ui/settings_dialog.cpp" line="493"/>
         <source>What WhatsApp may use</source>
         <translation>Що може використовувати WhatsApp</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="422"/>
+        <location filename="../ui/settings_dialog.cpp" line="495"/>
         <source>Camera and microphone are on by default so calls work without a prompt. Turn anything off here.</source>
         <translation>Камера та мікрофон увімкнені типово, щоб дзвінки працювали без запиту. Тут можна вимкнути будь-що.</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="441"/>
+        <location filename="../ui/settings_dialog.cpp" line="514"/>
         <source>Storage</source>
         <translation>Сховище</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="443"/>
-        <location filename="../ui/settings_dialog.cpp" line="444"/>
+        <location filename="../ui/settings_dialog.cpp" line="516"/>
+        <location filename="../ui/settings_dialog.cpp" line="517"/>
         <source>calculating…</source>
         <translation>обчислення…</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="445"/>
+        <location filename="../ui/settings_dialog.cpp" line="518"/>
         <source>Cache:</source>
         <translation>Кеш:</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="446"/>
+        <location filename="../ui/settings_dialog.cpp" line="519"/>
         <source>Session data:</source>
         <translation>Дані сеансу:</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="447"/>
+        <location filename="../ui/settings_dialog.cpp" line="520"/>
         <source>Clear cache</source>
         <translation>Очистити кеш</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="448"/>
+        <location filename="../ui/settings_dialog.cpp" line="521"/>
         <source>Removes cached web content. You stay logged in.</source>
         <translation>Видаляє кешований вебвміст. Ви залишитеся в обліковому записі.</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="453"/>
+        <location filename="../ui/settings_dialog.cpp" line="526"/>
         <source>Log out &amp;&amp; clear session…</source>
         <translation>Вийти &amp;&amp; очистити сеанс…</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="455"/>
+        <location filename="../ui/settings_dialog.cpp" line="528"/>
         <source>Removes the WhatsApp session. Whatsie quits and you link your phone again.</source>
         <translation>Видаляє сеанс WhatsApp. Whatsie закриється, і вам потрібно буде знову під&apos;єднати телефон.</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="464"/>
+        <location filename="../ui/settings_dialog.cpp" line="537"/>
         <source>Spell check</source>
         <translation>Перевірка правопису</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="466"/>
+        <location filename="../ui/settings_dialog.cpp" line="539"/>
         <source>Check spelling as I type</source>
         <translation>Перевіряти правопис під час введення</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="478"/>
+        <location filename="../ui/settings_dialog.cpp" line="551"/>
         <source>No dictionaries are bundled, so spell check is inactive.</source>
         <translation>Словники не входять до комплекту, тому перевірка правопису неактивна.</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="485"/>
+        <location filename="../ui/settings_dialog.cpp" line="558"/>
         <source>Languages (check every one to spell-check against):</source>
         <translation>Мови (позначте всі, за якими потрібно перевіряти правопис):</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="500"/>
+        <location filename="../ui/settings_dialog.cpp" line="573"/>
         <source>%1 (%2) — %3</source>
         <translation>%1 (%2) — %3</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="528"/>
+        <location filename="../ui/settings_dialog.cpp" line="601"/>
         <source>Missing a language? Drop its .bdic dictionary file into the dictionaries folder, then reopen this dialog.</source>
         <translation>Бракує мови? Покладіть її файл словника .bdic у теку словників і знову відкрийте це вікно.</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="533"/>
+        <location filename="../ui/settings_dialog.cpp" line="606"/>
         <source>Open folder…</source>
         <translation>Відкрити теку…</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="551"/>
-        <location filename="../ui/settings_dialog.cpp" line="563"/>
+        <location filename="../ui/settings_dialog.cpp" line="624"/>
+        <location filename="../ui/settings_dialog.cpp" line="636"/>
         <source>Automatic</source>
         <translation>Автоматично</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="552"/>
+        <location filename="../ui/settings_dialog.cpp" line="625"/>
         <source>Always on (ignore GPU blocklist)</source>
         <translation>Завжди ввімкнено (ігнорувати чорний список GPU)</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="559"/>
+        <location filename="../ui/settings_dialog.cpp" line="632"/>
         <source>Hardware acceleration:</source>
         <translation>Апаратне прискорення:</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="564"/>
+        <location filename="../ui/settings_dialog.cpp" line="637"/>
         <source> MB</source>
         <translation> МБ</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="565"/>
+        <location filename="../ui/settings_dialog.cpp" line="638"/>
         <source>Cap WhatsApp Web&apos;s JavaScript memory so a long session cannot grow without bound. 0 = automatic; lower it if the app uses too much RAM.</source>
         <translation>Обмежує пам&apos;ять JavaScript у WhatsApp Web, щоб тривалий сеанс не розростався безмежно. 0 = автоматично; зменште, якщо застосунок споживає забагато оперативної пам&apos;яті.</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="570"/>
+        <location filename="../ui/settings_dialog.cpp" line="643"/>
         <source>JavaScript memory limit:</source>
         <translation>Обмеження пам&apos;яті JavaScript:</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="571"/>
+        <location filename="../ui/settings_dialog.cpp" line="644"/>
         <source>Route WebRTC through public interfaces only</source>
         <translation>Спрямовувати WebRTC лише через публічні інтерфейси</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="572"/>
+        <location filename="../ui/settings_dialog.cpp" line="645"/>
         <source>Hides local network addresses from calls. May break calls on some networks. Takes effect after a reload.</source>
         <translation>Приховує адреси локальної мережі під час дзвінків. У деяких мережах дзвінки можуть перестати працювати. Набуває чинності після перезавантаження.</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="587"/>
+        <location filename="../ui/settings_dialog.cpp" line="666"/>
+        <source>System default</source>
+        <translation>Як у системі</translation>
+    </message>
+    <message>
+        <location filename="../ui/settings_dialog.cpp" line="676"/>
+        <source>The time zone WhatsApp Web uses for message times. Leave it on System default unless the times are wrong.</source>
+        <translation>Часовий пояс, який WhatsApp Web використовує для часу повідомлень. Залиште «Як у системі», якщо час показано правильно.</translation>
+    </message>
+    <message>
+        <location filename="../ui/settings_dialog.cpp" line="682"/>
+        <source>Time zone:</source>
+        <translation>Часовий пояс:</translation>
+    </message>
+    <message>
+        <location filename="../ui/settings_dialog.cpp" line="684"/>
+        <source>If timestamps appear incorrect after a recent timezone rule change, try selecting another timezone with the same UTC offset.</source>
+        <translation>Якщо після нещодавньої зміни правил часових поясів час показано неправильно, спробуйте вибрати інший часовий пояс із тим самим зсувом UTC.</translation>
+    </message>
+    <message>
+        <location filename="../ui/settings_dialog.cpp" line="696"/>
+        <source>System: %1. Only change this if message times are wrong; it takes effect after restarting Whatsie.</source>
+        <translation>Система: %1. Змінюйте лише якщо час повідомлень неправильний; застосовується після перезапуску Whatsie.</translation>
+    </message>
+    <message>
+        <location filename="../ui/settings_dialog.cpp" line="705"/>
+        <source>Time zone: %1 (follows Windows Settings).</source>
+        <translation>Часовий пояс: %1 (як у параметрах Windows).</translation>
+    </message>
+    <message>
+        <location filename="../ui/settings_dialog.cpp" line="714"/>
         <source>Takes effect after restarting Whatsie. Turn off if the window stays blank.</source>
         <translation>Набуває чинності після перезапуску Whatsie. Вимкніть, якщо вікно залишається порожнім.</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="594"/>
+        <location filename="../ui/settings_dialog.cpp" line="721"/>
         <source>Log file: %1</source>
         <translation>Файл журналу: %1</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="594"/>
+        <location filename="../ui/settings_dialog.cpp" line="721"/>
         <source>disabled (--no-log-file)</source>
         <translation>вимкнено (--no-log-file)</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="598"/>
+        <location filename="../ui/settings_dialog.cpp" line="725"/>
         <source>Open log folder</source>
         <translation>Відкрити теку журналу</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="610"/>
+        <location filename="../ui/settings_dialog.cpp" line="737"/>
         <source>Screen lock</source>
         <translation>Блокування екрана</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="626"/>
+        <location filename="../ui/settings_dialog.cpp" line="753"/>
         <source>Remove…</source>
         <translation>Видалити…</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="630"/>
-        <location filename="../ui/settings_dialog.cpp" line="636"/>
+        <location filename="../ui/settings_dialog.cpp" line="757"/>
+        <location filename="../ui/settings_dialog.cpp" line="763"/>
         <source>Remove passcode</source>
         <translation>Видалити код доступу</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="630"/>
+        <location filename="../ui/settings_dialog.cpp" line="757"/>
         <source>Enter the current passcode:</source>
         <translation>Введіть поточний код доступу:</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="636"/>
+        <location filename="../ui/settings_dialog.cpp" line="763"/>
         <source>That passcode is incorrect.</source>
         <translation>Цей код доступу неправильний.</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="648"/>
+        <location filename="../ui/settings_dialog.cpp" line="775"/>
         <source>Lock on startup</source>
         <translation>Блокувати під час запуску</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="651"/>
+        <location filename="../ui/settings_dialog.cpp" line="778"/>
         <source>Lock when minimized to the tray</source>
         <translation>Блокувати під час згортання в трей</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="656"/>
+        <location filename="../ui/settings_dialog.cpp" line="783"/>
         <source>Never</source>
         <translation>Ніколи</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="657"/>
+        <location filename="../ui/settings_dialog.cpp" line="784"/>
         <source> min</source>
         <translation> хв</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="659"/>
+        <location filename="../ui/settings_dialog.cpp" line="786"/>
         <source>Lock after idle:</source>
         <translation>Блокувати після бездіяльності:</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="660"/>
+        <location filename="../ui/settings_dialog.cpp" line="787"/>
         <source>Show other Ktechpit apps on the lock screen</source>
         <translation>Показувати інші застосунки Ktechpit на екрані блокування</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="672"/>
+        <location filename="../ui/settings_dialog.cpp" line="799"/>
         <source>A passcode is set. The app can be locked below.</source>
         <translation>Код доступу встановлено. Застосунок можна заблокувати нижче.</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="673"/>
+        <location filename="../ui/settings_dialog.cpp" line="800"/>
         <source>No passcode set. Set one to enable locking.</source>
         <translation>Код доступу не встановлено. Встановіть його, щоб увімкнути блокування.</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="674"/>
+        <location filename="../ui/settings_dialog.cpp" line="801"/>
         <source>Change passcode…</source>
         <translation>Змінити код доступу…</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="674"/>
+        <location filename="../ui/settings_dialog.cpp" line="801"/>
         <source>Set passcode…</source>
         <translation>Встановити код доступу…</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="683"/>
+        <location filename="../ui/settings_dialog.cpp" line="810"/>
         <source>Network proxy</source>
         <translation>Мережевий проксі</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="688"/>
+        <location filename="../ui/settings_dialog.cpp" line="815"/>
         <source>Use system settings</source>
         <translation>Використовувати системні налаштування</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="689"/>
+        <location filename="../ui/settings_dialog.cpp" line="816"/>
         <source>No proxy (direct)</source>
         <translation>Без проксі (напряму)</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="690"/>
+        <location filename="../ui/settings_dialog.cpp" line="817"/>
         <source>Manual</source>
         <translation>Вручну</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="695"/>
+        <location filename="../ui/settings_dialog.cpp" line="822"/>
         <source>Proxy:</source>
         <translation>Проксі:</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="698"/>
+        <location filename="../ui/settings_dialog.cpp" line="825"/>
         <source>HTTP</source>
         <translation>HTTP</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="699"/>
+        <location filename="../ui/settings_dialog.cpp" line="826"/>
         <source>SOCKS5</source>
         <translation>SOCKS5</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="703"/>
+        <location filename="../ui/settings_dialog.cpp" line="830"/>
         <source>Type:</source>
         <translation>Тип:</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="707"/>
+        <location filename="../ui/settings_dialog.cpp" line="834"/>
         <source>host or IP</source>
         <translation>хост або IP</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="714"/>
+        <location filename="../ui/settings_dialog.cpp" line="841"/>
         <source>Port:</source>
         <translation>Порт:</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="716"/>
+        <location filename="../ui/settings_dialog.cpp" line="843"/>
         <source>Server:</source>
         <translation>Сервер:</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="719"/>
+        <location filename="../ui/settings_dialog.cpp" line="846"/>
         <source>optional</source>
         <translation>необов&apos;язково</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="722"/>
+        <location filename="../ui/settings_dialog.cpp" line="849"/>
         <source>Username:</source>
         <translation>Ім&apos;я користувача:</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="726"/>
+        <location filename="../ui/settings_dialog.cpp" line="853"/>
         <source>kept for this session only</source>
         <translation>зберігається лише для цього сеансу</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="729"/>
+        <location filename="../ui/settings_dialog.cpp" line="856"/>
         <source>Password:</source>
         <translation>Пароль:</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="732"/>
+        <location filename="../ui/settings_dialog.cpp" line="859"/>
         <source>Reload WhatsApp (F5) for proxy changes to take effect. The password is never saved to disk.</source>
         <translation>Перезавантажте WhatsApp (F5), щоб зміни проксі набули чинності. Пароль ніколи не зберігається на диск.</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="577"/>
+        <location filename="../ui/settings_dialog.cpp" line="650"/>
         <source>Render at the display&apos;s refresh rate</source>
         <translation>Відмальовувати з частотою оновлення дисплея</translation>
     </message>
     <message>
-        <location filename="../ui/settings_dialog.cpp" line="578"/>
+        <location filename="../ui/settings_dialog.cpp" line="651"/>
         <source>Removes Chromium&apos;s 60 FPS cap so scrolling and animations run at your monitor&apos;s refresh rate. Uses more GPU and CPU. Takes effect after restarting Whatsie.</source>
         <translation>Знімає обмеження Chromium у 60 кадрів/с, щоб прокручування й анімації відповідали частоті оновлення вашого монітора. Споживає більше ресурсів GPU та CPU. Набуває чинності після перезапуску Whatsie.</translation>
     </message>
@@ -1475,43 +1540,43 @@ Your lock passcode is kept. Some changes take effect after you restart Whatsie.<
 <context>
     <name>whatsie::ui::TrayController</name>
     <message>
-        <location filename="../ui/tray_controller.cpp" line="96"/>
-        <location filename="../ui/tray_controller.cpp" line="232"/>
+        <location filename="../ui/tray_controller.cpp" line="157"/>
+        <location filename="../ui/tray_controller.cpp" line="281"/>
         <source>Do not disturb</source>
         <translation>Не турбувати</translation>
     </message>
     <message>
-        <location filename="../ui/tray_controller.cpp" line="111"/>
+        <location filename="../ui/tray_controller.cpp" line="172"/>
         <source>Off</source>
         <translation>Вимк.</translation>
     </message>
     <message>
-        <location filename="../ui/tray_controller.cpp" line="112"/>
+        <location filename="../ui/tray_controller.cpp" line="173"/>
         <source>For 1 hour</source>
         <translation>На 1 годину</translation>
     </message>
     <message>
-        <location filename="../ui/tray_controller.cpp" line="113"/>
+        <location filename="../ui/tray_controller.cpp" line="174"/>
         <source>For 2 hours</source>
         <translation>На 2 години</translation>
     </message>
     <message>
-        <location filename="../ui/tray_controller.cpp" line="114"/>
+        <location filename="../ui/tray_controller.cpp" line="175"/>
         <source>Until I turn it off</source>
         <translation>Доки не вимкну</translation>
     </message>
     <message>
-        <location filename="../ui/tray_controller.cpp" line="135"/>
+        <location filename="../ui/tray_controller.cpp" line="196"/>
         <source>Hide to tray</source>
         <translation>Згорнути в трей</translation>
     </message>
     <message>
-        <location filename="../ui/tray_controller.cpp" line="135"/>
+        <location filename="../ui/tray_controller.cpp" line="196"/>
         <source>Show window</source>
         <translation>Показати вікно</translation>
     </message>
     <message numerus="yes">
-        <location filename="../ui/tray_controller.cpp" line="227"/>
+        <location filename="../ui/tray_controller.cpp" line="276"/>
         <source>%n unread</source>
         <translation>
             <numerusform>%n непрочитане</numerusform>
@@ -1520,7 +1585,7 @@ Your lock passcode is kept. Some changes take effect after you restart Whatsie.<
         </translation>
     </message>
     <message>
-        <location filename="../ui/tray_controller.cpp" line="231"/>
+        <location filename="../ui/tray_controller.cpp" line="280"/>
         <source>Do not disturb until %1</source>
         <translation>Не турбувати до %1</translation>
     </message>
@@ -1567,47 +1632,47 @@ Your lock passcode is kept. Some changes take effect after you restart Whatsie.<
 <context>
     <name>whatsie::web::WebView</name>
     <message>
-        <location filename="../web/web_view.cpp" line="241"/>
+        <location filename="../web/web_view.cpp" line="259"/>
         <source>You appear to be offline</source>
         <translation>Схоже, ви не в мережі</translation>
     </message>
     <message>
-        <location filename="../web/web_view.cpp" line="242"/>
+        <location filename="../web/web_view.cpp" line="260"/>
         <source>Whatsie couldn&apos;t reach WhatsApp. Check your internet connection, then try again.</source>
         <translation>Whatsie не вдалося з&apos;єднатися з WhatsApp. Перевірте підключення до інтернету та спробуйте ще раз.</translation>
     </message>
     <message>
-        <location filename="../web/web_view.cpp" line="245"/>
+        <location filename="../web/web_view.cpp" line="263"/>
         <source>Secure connection failed</source>
         <translation>Не вдалося встановити захищене з&apos;єднання</translation>
     </message>
     <message>
-        <location filename="../web/web_view.cpp" line="246"/>
+        <location filename="../web/web_view.cpp" line="264"/>
         <source>The connection to WhatsApp couldn&apos;t be verified. Please try again in a moment.</source>
         <translation>Не вдалося перевірити з&apos;єднання з WhatsApp. Спробуйте ще раз за мить.</translation>
     </message>
     <message>
-        <location filename="../web/web_view.cpp" line="249"/>
+        <location filename="../web/web_view.cpp" line="267"/>
         <source>WhatsApp is unavailable</source>
         <translation>WhatsApp недоступний</translation>
     </message>
     <message>
-        <location filename="../web/web_view.cpp" line="250"/>
+        <location filename="../web/web_view.cpp" line="268"/>
         <source>WhatsApp Web returned an error. Please try again in a moment.</source>
         <translation>WhatsApp Web повернув помилку. Спробуйте ще раз за мить.</translation>
     </message>
     <message>
-        <location filename="../web/web_view.cpp" line="253"/>
+        <location filename="../web/web_view.cpp" line="271"/>
         <source>Couldn&apos;t load WhatsApp</source>
         <translation>Не вдалося завантажити WhatsApp</translation>
     </message>
     <message>
-        <location filename="../web/web_view.cpp" line="254"/>
+        <location filename="../web/web_view.cpp" line="272"/>
         <source>Something went wrong loading WhatsApp Web. Please try again.</source>
         <translation>Під час завантаження WhatsApp Web щось пішло не так. Спробуйте ще раз.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../web/web_view.cpp" line="397"/>
+        <location filename="../web/web_view.cpp" line="415"/>
         <source>Couldn&apos;t attach %n file(s). In this sandboxed build files must live in a shared folder such as Downloads or Pictures — items in /tmp or other locations can&apos;t be read.</source>
         <translation>
             <numerusform>Не вдалося прикріпити %n файл. У цій ізольованій збірці файли мають бути в спільній теці, як-от «Завантаження» чи «Зображення», — елементи з /tmp та інших розташувань прочитати неможливо.</numerusform>
@@ -1616,7 +1681,7 @@ Your lock passcode is kept. Some changes take effect after you restart Whatsie.<
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../web/web_view.cpp" line="402"/>
+        <location filename="../web/web_view.cpp" line="420"/>
         <source>Couldn&apos;t read %n dropped file(s).</source>
         <translation>
             <numerusform>Не вдалося прочитати %n перетягнутий файл.</numerusform>
@@ -1625,7 +1690,7 @@ Your lock passcode is kept. Some changes take effect after you restart Whatsie.<
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../web/web_view.cpp" line="407"/>
+        <location filename="../web/web_view.cpp" line="425"/>
         <source>%n file(s) skipped — larger than the 64 MB limit.</source>
         <translation>
             <numerusform>%n файл пропущено — більший за ліміт 64 МБ.</numerusform>
@@ -1634,7 +1699,7 @@ Your lock passcode is kept. Some changes take effect after you restart Whatsie.<
         </translation>
     </message>
     <message>
-        <location filename="../web/web_view.cpp" line="688"/>
+        <location filename="../web/web_view.cpp" line="713"/>
         <source>No spelling suggestions</source>
         <translation>Немає варіантів виправлення</translation>
     </message>
