@@ -64,6 +64,7 @@ private:
     void stopWaitingForTray();
     QMenu* buildDndMenu();
     void reloadBaseImage();
+    [[nodiscard]] bool panelIsDark() const;
     void rebuildIcon();
     void updateTooltip();
     void applyTrayVisibility();
