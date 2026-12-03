@@ -1,10 +1,23 @@
 #pragma once
 
+#include <QLatin1StringView>
 #include <QWebEnginePage>
 
 namespace whatsie::web {
 
 class WebProfile;
+
+/// Sentinel extension injected transiently into the sticker-creator `<input type="file">`
+/// accept list by `sound-sticker.js` so `WebPage::chooseFiles` can label and group
+/// image + video-with-sound filters cleanly without touching unrelated file pickers.
+inline constexpr QLatin1StringView kSoundStickerAcceptMarker{".whatsie-sound-sticker"};
+
+/// Result of stripping `kSoundStickerAcceptMarker` from Chromium's accepted MIME types.
+struct StickerChooserHint
+{
+    bool isStickerPick = false;
+    QStringList cleanedMimeTypes;
+};
 
 /// The page hosting WhatsApp Web. Routes the page console to the
 /// `whatsie.web.js` logging category, sends link clicks that leave
@@ -41,5 +54,13 @@ private:
 /// Builds a QFileDialog name filter from the page's accepted MIME types /
 /// extensions (pure, tested).
 [[nodiscard]] QString nameFilterFor(const QStringList& acceptedMimeTypes);
+
+/// Detects and strips `kSoundStickerAcceptMarker` from `acceptedMimeTypes` (pure, tested).
+[[nodiscard]] StickerChooserHint parseStickerChooserHint(const QStringList& acceptedMimeTypes);
+
+/// Builds a QFileDialog name filter separating images and videos with sound for
+/// the sticker-creation picker, falling back to `nameFilterFor` when only one kind
+/// is present (pure, tested).
+[[nodiscard]] QString stickerNameFilterFor(const QStringList& acceptedMimeTypes);
 
 } // namespace whatsie::web

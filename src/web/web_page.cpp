@@ -17,42 +17,138 @@ using namespace Qt::StringLiterals;
 
 namespace whatsie::web {
 
-QString nameFilterFor(const QStringList& acceptedMimeTypes)
+namespace {
+
+enum class MediaBucket
 {
-    const QString all = QCoreApplication::translate("FileChooser", "All files") + u" (*)"_s;
-    if (acceptedMimeTypes.isEmpty()) {
-        return all;
+    Other,
+    Image,
+    Video,
+};
+
+MediaBucket classifyMimeName(const QString& mimeName)
+{
+    if (mimeName.startsWith(u"image/"_s, Qt::CaseInsensitive)) {
+        return MediaBucket::Image;
     }
-    QMimeDatabase db;
-    QSet<QString> patterns;
+    if (mimeName.startsWith(u"video/"_s, Qt::CaseInsensitive)) {
+        return MediaBucket::Video;
+    }
+    return MediaBucket::Other;
+}
+
+void addMimeGlobs(const QMimeType& type, QSet<QString>& all, QSet<QString>& images, QSet<QString>& videos)
+{
+    const MediaBucket bucket = classifyMimeName(type.name());
+    for (const QString& glob : type.globPatterns()) {
+        all.insert(glob);
+        if (bucket == MediaBucket::Image) {
+            images.insert(glob);
+        } else if (bucket == MediaBucket::Video) {
+            videos.insert(glob);
+        }
+    }
+}
+
+void collectPatterns(const QStringList& acceptedMimeTypes, const QMimeDatabase& db, QSet<QString>& all,
+                     QSet<QString>& images, QSet<QString>& videos)
+{
     for (const QString& accepted : acceptedMimeTypes) {
+        if (accepted.compare(kSoundStickerAcceptMarker, Qt::CaseInsensitive) == 0) {
+            continue;
+        }
         if (accepted.startsWith(u'.')) {
-            patterns.insert(u"*"_s + accepted);
+            const QString glob = u"*"_s + accepted;
+            all.insert(glob);
+            const QList<QMimeType> matches = db.mimeTypesForFileName(u"file"_s + accepted);
+            for (const QMimeType& match : matches) {
+                const MediaBucket bucket = classifyMimeName(match.name());
+                if (bucket == MediaBucket::Image) {
+                    images.insert(glob);
+                    break;
+                }
+                if (bucket == MediaBucket::Video) {
+                    videos.insert(glob);
+                    break;
+                }
+            }
             continue;
         }
         if (accepted.endsWith(u"/*"_s)) {
             const QString prefix = accepted.chopped(1);
             for (const QMimeType& type : db.allMimeTypes()) {
-                if (type.name().startsWith(prefix)) {
-                    for (const QString& glob : type.globPatterns()) {
-                        patterns.insert(glob);
-                    }
+                if (type.name().startsWith(prefix, Qt::CaseInsensitive)) {
+                    addMimeGlobs(type, all, images, videos);
                 }
             }
             continue;
         }
-        const QMimeType type = db.mimeTypeForName(accepted);
-        for (const QString& glob : type.globPatterns()) {
-            patterns.insert(glob);
+        addMimeGlobs(db.mimeTypeForName(accepted), all, images, videos);
+    }
+}
+
+QString joinSorted(const QSet<QString>& patterns)
+{
+    QStringList sorted(patterns.cbegin(), patterns.cend());
+    sorted.sort();
+    return sorted.join(u' ');
+}
+
+} // namespace
+
+StickerChooserHint parseStickerChooserHint(const QStringList& acceptedMimeTypes)
+{
+    StickerChooserHint hint;
+    hint.cleanedMimeTypes.reserve(acceptedMimeTypes.size());
+    for (const QString& accepted : acceptedMimeTypes) {
+        if (accepted.compare(kSoundStickerAcceptMarker, Qt::CaseInsensitive) == 0) {
+            hint.isStickerPick = true;
+        } else {
+            hint.cleanedMimeTypes.append(accepted);
         }
     }
+    return hint;
+}
+
+QString nameFilterFor(const QStringList& acceptedMimeTypes)
+{
+    const QString all = QCoreApplication::translate("FileChooser", "All files") + u" (*)"_s;
+    const StickerChooserHint hint = parseStickerChooserHint(acceptedMimeTypes);
+    if (hint.cleanedMimeTypes.isEmpty()) {
+        return all;
+    }
+    QMimeDatabase db;
+    QSet<QString> patterns;
+    QSet<QString> images;
+    QSet<QString> videos;
+    collectPatterns(hint.cleanedMimeTypes, db, patterns, images, videos);
     if (patterns.isEmpty()) {
         return all;
     }
-    QStringList sorted(patterns.cbegin(), patterns.cend());
-    sorted.sort();
-    return QCoreApplication::translate("FileChooser", "Supported files") + u" ("_s + sorted.join(u' ') +
+    return QCoreApplication::translate("FileChooser", "Supported files") + u" ("_s + joinSorted(patterns) +
            u");;"_s + all;
+}
+
+QString stickerNameFilterFor(const QStringList& acceptedMimeTypes)
+{
+    const StickerChooserHint hint = parseStickerChooserHint(acceptedMimeTypes);
+    if (hint.cleanedMimeTypes.isEmpty()) {
+        return nameFilterFor(hint.cleanedMimeTypes);
+    }
+    QMimeDatabase db;
+    QSet<QString> allPatterns;
+    QSet<QString> imagePatterns;
+    QSet<QString> videoPatterns;
+    collectPatterns(hint.cleanedMimeTypes, db, allPatterns, imagePatterns, videoPatterns);
+    if (imagePatterns.isEmpty() || videoPatterns.isEmpty()) {
+        return nameFilterFor(hint.cleanedMimeTypes);
+    }
+    const QString allFiles = QCoreApplication::translate("FileChooser", "All files") + u" (*)"_s;
+    return QCoreApplication::translate("FileChooser", "Sticker media (images & videos)") + u" ("_s +
+           joinSorted(allPatterns) + u");;"_s + QCoreApplication::translate("FileChooser", "Images") +
+           u" ("_s + joinSorted(imagePatterns) + u");;"_s +
+           QCoreApplication::translate("FileChooser", "Videos with sound") + u" ("_s +
+           joinSorted(videoPatterns) + u");;"_s + allFiles;
 }
 
 WebPage::WebPage(WebProfile& profile, QObject* parent)
@@ -87,22 +183,26 @@ QStringList WebPage::chooseFiles(FileSelectionMode mode, const QStringList& oldF
     core::Settings& settings = m_profile.appSettings();
     const QString startDir =
         oldFiles.isEmpty() ? settings.lastOpenDirectory() : QFileInfo(oldFiles.first()).absolutePath();
+    const StickerChooserHint hint = parseStickerChooserHint(acceptedMimeTypes);
     QStringList chosen;
     switch (mode) {
     case FileSelectOpen:
-        chosen = {QFileDialog::getOpenFileName(m_host, tr("Choose a file"), startDir,
-                                               nameFilterFor(acceptedMimeTypes))};
+        chosen = {hint.isStickerPick
+                      ? QFileDialog::getOpenFileName(m_host, tr("Choose image or video for sticker"),
+                                                     startDir, stickerNameFilterFor(hint.cleanedMimeTypes))
+                      : QFileDialog::getOpenFileName(m_host, tr("Choose a file"), startDir,
+                                                     nameFilterFor(hint.cleanedMimeTypes))};
         break;
     case FileSelectOpenMultiple:
         chosen = QFileDialog::getOpenFileNames(m_host, tr("Choose files"), startDir,
-                                               nameFilterFor(acceptedMimeTypes));
+                                               nameFilterFor(hint.cleanedMimeTypes));
         break;
     case FileSelectUploadFolder:
         chosen = {QFileDialog::getExistingDirectory(m_host, tr("Choose a folder"), startDir)};
         break;
     case FileSelectSave:
         chosen = {QFileDialog::getSaveFileName(m_host, tr("Save file"), startDir,
-                                               nameFilterFor(acceptedMimeTypes))};
+                                               nameFilterFor(hint.cleanedMimeTypes))};
         break;
     }
     chosen.removeAll(QString());
