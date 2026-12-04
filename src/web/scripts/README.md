@@ -22,3 +22,4 @@ JavaScript injected into WhatsApp Web. Rules:
 | `storage-persist.js` | DocumentCreation (bundled) | S1 |
 | `chat-list-collapse.js` | DocumentCreation (bundled) | nav-rail toggle to collapse the chat list to an avatar strip |
 | `hide-meta-ai.js` | DocumentCreation (bundled) | hide the Meta AI rail entry and start-screen tile (setting, off by default, config `hideMetaAi`) |
+| `sound-sticker.js` | DocumentCreation (bundled) | widen the sticker creator file chooser to accept video files, encode 512×512 animated WebP + Ogg Opus audio locally, and dispatch native `audioStickerMessage` stickers lazily when sending |

@@ -406,6 +406,42 @@ private Q_SLOTS:
         QVERIFY(nameFilterFor({u"image/*"_s}).contains(u"*.jpg"_s));
     }
 
+    void stickerChooserHintAndFilter()
+    {
+        const StickerChooserHint plain = parseStickerChooserHint({u"image/png"_s, u"image/webp"_s});
+        QVERIFY(!plain.isStickerPick);
+        QCOMPARE(plain.cleanedMimeTypes, (QStringList{u"image/png"_s, u"image/webp"_s}));
+
+        const StickerChooserHint sticker =
+            parseStickerChooserHint({u"image/png"_s, QString(kSoundStickerAcceptMarker), u"video/mp4"_s});
+        QVERIFY(sticker.isStickerPick);
+        QCOMPARE(sticker.cleanedMimeTypes, (QStringList{u"image/png"_s, u"video/mp4"_s}));
+
+        const QString filter =
+            stickerNameFilterFor({u"image/png"_s, u"video/mp4"_s, QString(kSoundStickerAcceptMarker)});
+        QVERIFY(!filter.contains(kSoundStickerAcceptMarker));
+        QVERIFY(filter.startsWith(u"Sticker media (images & videos) ("_s));
+        QVERIFY(filter.contains(u";;Images ("_s));
+        QVERIFY(filter.contains(u";;Videos with sound ("_s));
+        QVERIFY(filter.contains(u"*.png"_s));
+        QVERIFY(filter.contains(u"*.mp4"_s));
+        QVERIFY(filter.endsWith(u";;All files (*)"_s));
+
+        const QString plainWithMarker = nameFilterFor({u"image/png"_s, QString(kSoundStickerAcceptMarker)});
+        QVERIFY(!plainWithMarker.contains(kSoundStickerAcceptMarker));
+        QVERIFY(plainWithMarker.contains(u"*.png"_s));
+
+        const QString wildcardFilter =
+            stickerNameFilterFor({u"image/*"_s, u"video/mp4"_s, QString(kSoundStickerAcceptMarker)});
+        QVERIFY(!wildcardFilter.contains(kSoundStickerAcceptMarker));
+        QVERIFY(wildcardFilter.startsWith(u"Sticker media (images & videos) ("_s));
+        QVERIFY(wildcardFilter.contains(u";;Images ("_s));
+        QVERIFY(wildcardFilter.contains(u";;Videos with sound ("_s));
+        QVERIFY(wildcardFilter.contains(u"*.png"_s));
+        QVERIFY(wildcardFilter.contains(u"*.mp4"_s));
+        QVERIFY(wildcardFilter.endsWith(u";;All files (*)"_s));
+    }
+
     void dropPayloadReadsCapsAndSkips()
     {
         QTemporaryDir dir;

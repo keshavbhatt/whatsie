@@ -68,9 +68,11 @@ endif()
 # web
 whatsie_add_test(tst_user_agent          tst_user_agent.cpp          whatsie_web)
 whatsie_add_test(tst_web_scripts         tst_web_scripts.cpp         whatsie_web  GUI)
+whatsie_add_test(tst_sound_sticker       tst_sound_sticker.cpp       whatsie_web  GUI)
 whatsie_add_test(tst_proxy               tst_proxy.cpp               whatsie_web GUI)
 whatsie_add_test(tst_permissions         tst_permissions.cpp         whatsie_web  GUI)
 target_link_libraries(tst_web_scripts PRIVATE Qt6::Qml)
+target_link_libraries(tst_sound_sticker PRIVATE Qt6::Qml)
 # app / ui
 whatsie_add_test(tst_cli_options         tst_cli_options.cpp         whatsie_app)
 whatsie_add_test(tst_single_instance     tst_single_instance.cpp     whatsie_app)
