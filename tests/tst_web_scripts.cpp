@@ -430,6 +430,16 @@ private Q_SLOTS:
         const QString plainWithMarker = nameFilterFor({u"image/png"_s, QString(kSoundStickerAcceptMarker)});
         QVERIFY(!plainWithMarker.contains(kSoundStickerAcceptMarker));
         QVERIFY(plainWithMarker.contains(u"*.png"_s));
+
+        const QString wildcardFilter =
+            stickerNameFilterFor({u"image/*"_s, u"video/mp4"_s, QString(kSoundStickerAcceptMarker)});
+        QVERIFY(!wildcardFilter.contains(kSoundStickerAcceptMarker));
+        QVERIFY(wildcardFilter.startsWith(u"Sticker media (images & videos) ("_s));
+        QVERIFY(wildcardFilter.contains(u";;Images ("_s));
+        QVERIFY(wildcardFilter.contains(u";;Videos with sound ("_s));
+        QVERIFY(wildcardFilter.contains(u"*.png"_s));
+        QVERIFY(wildcardFilter.contains(u"*.mp4"_s));
+        QVERIFY(wildcardFilter.endsWith(u";;All files (*)"_s));
     }
 
     void dropPayloadReadsCapsAndSkips()

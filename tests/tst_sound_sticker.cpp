@@ -155,6 +155,7 @@ private Q_SLOTS:
             }
             return JSON.stringify({
                 animated: window.__whatsieSoundSticker.isAnimatedWebpBytes(out),
+                info: window.__whatsieSoundSticker.inspectAnimatedWebpInfo(out),
                 vp8xFlags: out[20],
                 chunks: chunks,
                 exif: JSON.parse(exifJson)
@@ -163,6 +164,11 @@ private Q_SLOTS:
         QVERIFY2(!res.isError(), qPrintable(res.toString()));
         const QJsonObject obj = QJsonDocument::fromJson(res.toString().toUtf8()).object();
         QCOMPARE(obj.value(u"animated"_s).toBool(), true);
+        const QJsonObject info = obj.value(u"info"_s).toObject();
+        QCOMPARE(info.value(u"isAnimated"_s).toBool(), true);
+        QCOMPARE(info.value(u"singleLoopDuration"_s).toInt(), 220);
+        QCOMPARE(info.value(u"animationDuration"_s).toInt(), 220);
+        QVERIFY(info.value(u"firstFrameLength"_s).toInt() > 44);
         QCOMPARE(obj.value(u"vp8xFlags"_s).toInt(), 0x02 | 0x08 | 0x10);
         const QVariantList chunks = obj.value(u"chunks"_s).toArray().toVariantList();
         QCOMPARE(chunks, (QVariantList{u"VP8X"_s, u"ANIM"_s, u"ANMF"_s, u"ANMF"_s, u"EXIF"_s}));
@@ -342,10 +348,16 @@ private Q_SLOTS:
                 es: ss.isCreateStickerControl({ text: 'Crear', hasSvg: true }),
                 pt: ss.isCreateStickerControl({ text: 'Criar', iconNames: ['wds-ic-plus'] }),
                 aria: ss.isCreateStickerControl({ ariaLabel: 'New sticker' }),
+                textNewSticker: ss.isCreateStickerControl({ text: 'New sticker', hasSvg: true }),
+                testIdAttachSticker: ss.isCreateStickerControl({ testId: 'mi-attach-sticker', hasSvg: true }),
                 noSvg: ss.isCreateStickerControl({ text: 'Create', hasSvg: false }),
                 group: ss.isCreateStickerControl({ ariaLabel: 'Create group', hasSvg: true }),
                 attach: ss.isCreateStickerControl({ ariaLabel: 'Attach', iconNames: ['plus-rounded'] }),
                 imgAcceptOk: ss.isImageOnlyAccept('image/gif,image/jpeg,image/png,image/webp'),
+                imgAcceptWildcard: ss.isImageOnlyAccept('image/*'),
+                imgAcceptStar: ss.isImageOnlyAccept('*'),
+                imgAcceptAllStar: ss.isImageOnlyAccept('*/*'),
+                imgAcceptPdf: ss.isImageOnlyAccept('image/*,application/pdf'),
                 imgAcceptMixed: ss.isImageOnlyAccept('image/*,video/mp4'),
                 vidType: ss.isVideoFile({ name: 'a.dat', type: 'video/mp4' }),
                 vidExt: ss.isVideoFile({ name: 'clip.webm', type: '' }),
@@ -359,10 +371,16 @@ private Q_SLOTS:
         QCOMPARE(obj.value(u"es"_s).toBool(), true);
         QCOMPARE(obj.value(u"pt"_s).toBool(), true);
         QCOMPARE(obj.value(u"aria"_s).toBool(), true);
+        QCOMPARE(obj.value(u"textNewSticker"_s).toBool(), true);
+        QCOMPARE(obj.value(u"testIdAttachSticker"_s).toBool(), true);
         QCOMPARE(obj.value(u"noSvg"_s).toBool(), false);
         QCOMPARE(obj.value(u"group"_s).toBool(), false);
         QCOMPARE(obj.value(u"attach"_s).toBool(), false);
         QCOMPARE(obj.value(u"imgAcceptOk"_s).toBool(), true);
+        QCOMPARE(obj.value(u"imgAcceptWildcard"_s).toBool(), true);
+        QCOMPARE(obj.value(u"imgAcceptStar"_s).toBool(), false);
+        QCOMPARE(obj.value(u"imgAcceptAllStar"_s).toBool(), false);
+        QCOMPARE(obj.value(u"imgAcceptPdf"_s).toBool(), false);
         QCOMPARE(obj.value(u"imgAcceptMixed"_s).toBool(), false);
         QCOMPARE(obj.value(u"vidType"_s).toBool(), true);
         QCOMPARE(obj.value(u"vidExt"_s).toBool(), true);
@@ -415,6 +433,68 @@ private Q_SLOTS:
         const QStringList avatarMimes = page->capturedMimeTypes.takeFirst();
         QVERIFY(!avatarMimes.contains(QString(kSoundStickerAcceptMarker)));
         QVERIFY(!avatarMimes.contains(u"video/mp4"_s));
+    }
+
+    void imageWildcardStickerInputWidensAndRestores()
+    {
+        QWebEngineProfile profile;
+        ScriptBundle bundle(profile);
+        bundle.installBootstrap({});
+
+        QWebEngineView view;
+        auto* page = new CapturingPage(&profile, &view);
+        view.setPage(page);
+        view.resize(400, 300);
+        view.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&view));
+
+        QSignalSpy loaded(page, &QWebEnginePage::loadFinished);
+        page->setHtml(QString::fromUtf8(
+                          "<!doctype html><html><head><style>\n"
+                          "body { margin: 0; }\n"
+                          "button { position: fixed; left: 10px; width: 140px; height: 48px; }\n"
+                          "#create-btn { top: 10px; }\n"
+                          "#photos-btn { top: 70px; }\n"
+                          "</style></head><body>\n"
+                          "<div id=\"main\">\n"
+                          "  <button id=\"create-btn\" type=\"button\" aria-label=\"Create sticker\">Create</button>\n"
+                          "  <input id=\"sticker-in\" type=\"file\" accept=\"image/*\" hidden>\n"
+                          "  <button id=\"photos-btn\" type=\"button\">Photos</button>\n"
+                          "  <input id=\"photos-in\" type=\"file\" accept=\"image/*\" hidden>\n"
+                          "</div>\n"
+                          "<script>\n"
+                          "document.getElementById('create-btn').addEventListener('click', function () {\n"
+                          "    document.getElementById('sticker-in').click();\n"
+                          "});\n"
+                          "document.getElementById('photos-btn').addEventListener('click', function () {\n"
+                          "    document.getElementById('photos-in').click();\n"
+                          "});\n"
+                          "</script>\n"
+                          "</body></html>"),
+                      QUrl(u"https://web.whatsapp.com/"_s));
+        QVERIFY(loaded.wait(15000));
+        QVERIFY(loaded.first().first().toBool());
+
+        QWidget* target = view.focusProxy() != nullptr ? view.focusProxy() : &view;
+
+        // 1. Real WhatsApp Web pattern: WAWebStickerCreateButton -> <input accept="image/*"> widens.
+        QTest::mouseClick(target, Qt::LeftButton, Qt::NoModifier, QPoint(60, 30));
+        QTRY_COMPARE_WITH_TIMEOUT(page->capturedMimeTypes.size(), 1, 5000);
+        const QStringList stickerMimes = page->capturedMimeTypes.takeFirst();
+        QVERIFY(stickerMimes.contains(QString(kSoundStickerAcceptMarker)));
+        QVERIFY(stickerMimes.contains(u"video/mp4"_s));
+        QVERIFY(stickerMimes.contains(u"image/*"_s));
+
+        QTRY_COMPARE_WITH_TIMEOUT(
+            runJs(page, u"document.getElementById('sticker-in').getAttribute('accept')"_s).toString(),
+            u"image/*"_s, 2000);
+
+        // 2. Non-sticker <input accept="image/*"> (e.g. Photos) must NOT inject the sticker marker.
+        QTest::mouseClick(target, Qt::LeftButton, Qt::NoModifier, QPoint(60, 90));
+        QTRY_COMPARE_WITH_TIMEOUT(page->capturedMimeTypes.size(), 1, 5000);
+        const QStringList photosMimes = page->capturedMimeTypes.takeFirst();
+        QVERIFY(!photosMimes.contains(QString(kSoundStickerAcceptMarker)));
+        QVERIFY(!photosMimes.contains(u"video/mp4"_s));
     }
 
     void videoSelectionInterceptsAndOpensModalWhileImagePassesThrough()
@@ -666,6 +746,180 @@ private Q_SLOTS:
         QCOMPARE(obj.value(u"nestedHasPtt"_s).toBool(), false);
         QCOMPARE(obj.value(u"mediaType"_s).toString(), u"sticker"_s);
         QCOMPARE(obj.value(u"typeAttr"_s).toString(), u"media"_s);
+    }
+
+    void sendNativeAudioStickerResolvesLazyCometModulesAndBeforeSend()
+    {
+        QWebEngineProfile profile;
+        ScriptBundle bundle(profile);
+        bundle.installBootstrap({});
+
+        QWebEngineView view;
+        auto* page = new QWebEnginePage(&profile, &view);
+        view.setPage(page);
+        view.resize(400, 300);
+
+        QSignalSpy loaded(page, &QWebEnginePage::loadFinished);
+        page->setHtml(u"<!doctype html><html><body></body></html>"_s, QUrl(u"https://web.whatsapp.com/"_s));
+        QVERIFY(loaded.wait(15000));
+        QVERIFY(loaded.first().first().toBool());
+
+        runJs(page, uR"((function () {
+            window.__uploadArgs = [];
+            window.__mediaDataPatched = null;
+            window.__cachedBlobs = {};
+            window.__sentMsg = null;
+            function MsgKey(opts) {
+                this.id = opts.id;
+                this._serialized = 'out_' + opts.id;
+            }
+            MsgKey.newId = function () { return Promise.resolve('LAZY99'); };
+
+            var e2eGenMod = {
+                createMsgProtobuf: function (msg) {
+                    return {
+                        audioStickerMessage: {
+                            message: {
+                                stickerMessage: {
+                                    url: msg.deprecatedMms3Url,
+                                    directPath: msg.directPath,
+                                    mimetype: 'image/webp',
+                                    audioMessage: {
+                                        url: msg.stickerAudio.deprecatedMms3Url,
+                                        mimetype: msg.stickerAudio.mimetype
+                                    }
+                                }
+                            }
+                        }
+                    };
+                }
+            };
+
+            var realModules = {
+                WAWebCollections: { Chat: { getActive: function () { return { id: { isGroup: function(){return false;}, isLid: function(){return false;}, isStatus: function(){return false;} } }; } } },
+                WAWebUserPrefsMeUser: { getMaybeMePnUser: function () { return 'me@s.whatsapp.net'; } },
+                WAWebMsgKey: MsgKey,
+                WAWebStartMediaUploadQpl: {
+                    startMediaUploadQpl: function (opts) {
+                        return { opts: opts, addAnnotations: function () {} };
+                    }
+                },
+                WAWebWamEnumUploadOriginType: { UPLOAD_ORIGIN_TYPE: { UNKNOWN: 1, STICKER_WEB: 6 } },
+                WAWebMediaInMemoryBlobCache: {
+                    InMemoryMediaBlobCache: {
+                        put: function (hash, blob) { window.__cachedBlobs[hash] = blob; }
+                    }
+                },
+                WAWebUploadManager: {
+                    encryptAndUpload: function (args) {
+                        window.__uploadArgs.push({
+                            type: args.type,
+                            uploadOrigin: args.uploadOrigin,
+                            hasQpl: Boolean(args.uploadQpl && typeof args.uploadQpl.addAnnotations === 'function'),
+                            attemptCount: args.userUploadAttemptCount
+                        });
+                        return Promise.resolve({
+                            url: 'https://mmg.whatsapp.net/' + args.type,
+                            directPath: '/v/' + args.type,
+                            mediaKey: args.mediaKey,
+                            mediaKeyTimestamp: 1796309510,
+                            encFilehash: 'enc_' + args.type,
+                            filehash: 'hash_' + args.type
+                        });
+                    }
+                },
+                WAWebSendMsgChatAction: {
+                    addAndSendMsgToChat: function (chat, msg, beforeSend) {
+                        window.__sentMsg = msg;
+                        var fakeModel = {
+                            mediaData: {
+                                set: function (patch) { window.__mediaDataPatched = patch; }
+                            }
+                        };
+                        var prep = typeof beforeSend === 'function' ? Promise.resolve(beforeSend(fakeModel)) : Promise.resolve();
+                        return [prep, prep.then(function () {
+                            e2eGenMod.createMsgProtobuf(msg);
+                            return { messageSendResult: 'OK' };
+                        })];
+                    }
+                },
+                WAWebE2EProtoGenerator: e2eGenMod
+            };
+
+            // Simulate Meta Comet modulesMap: unfinished modules already have empty exports: {},
+            // and default-export modules wrap their export as exports: { default: ... }.
+            var modulesMap = {};
+            Object.keys(realModules).forEach(function (k) {
+                modulesMap[k] = (k === 'WAWebUploadManager')
+                    ? { exports: { default: realModules[k] }, factoryFinished: true }
+                    : { exports: {}, factoryFinished: false };
+            });
+
+            window.require = function (name) {
+                if (name === '__debug') return { modulesMap: modulesMap };
+                if (!Object.prototype.hasOwnProperty.call(realModules, name)) {
+                    throw new Error('Unknown module ' + name);
+                }
+                modulesMap[name].factoryFinished = true;
+                modulesMap[name].exports = realModules[name];
+                return realModules[name];
+            };
+
+            function makeStillVp8l(w, h) {
+                var vp8l = new Uint8Array([0x2f, (w - 1) & 0xff, (((w - 1) >> 8) & 0x3f) | (((h - 1) & 0x03) << 6), ((h - 1) >> 2) & 0xff, 0x10, 0x00]);
+                var buf = new Uint8Array(12 + 8 + vp8l.length);
+                buf.set([0x52,0x49,0x46,0x46, 0,0,0,0, 0x57,0x45,0x42,0x50], 0);
+                var dv = new DataView(buf.buffer);
+                dv.setUint32(4, 4 + 8 + vp8l.length, true);
+                buf.set([0x56,0x50,0x38,0x4c], 12);
+                dv.setUint32(16, vp8l.length, true);
+                buf.set(vp8l, 20);
+                return buf;
+            }
+            var fakeWebp = window.__whatsieSoundSticker.muxAnimatedWebp(
+                [{ webpBytes: makeStillVp8l(512, 512), durationMs: 120 },
+                 { webpBytes: makeStillVp8l(512, 512), durationMs: 130 }],
+                { width: 512, height: 512, loopCount: 0 }
+            );
+            var fakeOgg = new Uint8Array([0x4f,0x67,0x67,0x53, 1, 2, 3]);
+            window.__lazyDone = false;
+            window.__whatsieSoundSticker.sendNativeAudioSticker(fakeWebp, fakeOgg, 3, ['🔊']).then(function (r) {
+                window.__lazyRes = r;
+                window.__lazyDone = true;
+            });
+        })())"_s);
+
+        QTRY_VERIFY_WITH_TIMEOUT(runJs(page, u"window.__lazyDone"_s).toBool(), 5000);
+
+        const QString report = runJs(page, uR"(JSON.stringify({
+            ok: Boolean(window.__lazyRes && window.__lazyRes.ok),
+            reason: window.__lazyRes && window.__lazyRes.reason,
+            uploads: window.__uploadArgs,
+            cachedForSticker: Boolean(window.__cachedBlobs['hash_sticker'] && window.__cachedBlobs['hash_sticker'].type === 'image/webp'),
+            msgFirstFrameLen: window.__sentMsg && window.__sentMsg.firstFrameLength,
+            patchedFilehash: window.__mediaDataPatched && window.__mediaDataPatched.filehash,
+            patchedMime: window.__mediaDataPatched && window.__mediaDataPatched.mimetype,
+            patchedAnimated: window.__mediaDataPatched && window.__mediaDataPatched.isAnimated,
+            patchedAnimDur: window.__mediaDataPatched && window.__mediaDataPatched.animationDuration,
+            patchedFirstFrameLen: window.__mediaDataPatched && window.__mediaDataPatched.firstFrameLength,
+            patchedWidth: window.__mediaDataPatched && window.__mediaDataPatched.fullWidth
+        }))"_s)
+                                   .toString();
+        const QJsonObject obj = QJsonDocument::fromJson(report.toUtf8()).object();
+        QVERIFY2(obj.value(u"ok"_s).toBool(), qPrintable(obj.value(u"reason"_s).toString()));
+        const QJsonArray uploads = obj.value(u"uploads"_s).toArray();
+        QCOMPARE(uploads.size(), 2);
+        QCOMPARE(uploads.at(0).toObject().value(u"uploadOrigin"_s).toInt(), 6);
+        QCOMPARE(uploads.at(0).toObject().value(u"hasQpl"_s).toBool(), true);
+        QCOMPARE(uploads.at(0).toObject().value(u"attemptCount"_s).toInt(), 0);
+        QCOMPARE(obj.value(u"cachedForSticker"_s).toBool(), true);
+        QVERIFY(obj.value(u"msgFirstFrameLen"_s).toInt() > 44);
+        QCOMPARE(obj.value(u"patchedFilehash"_s).toString(), u"hash_sticker"_s);
+        QCOMPARE(obj.value(u"patchedMime"_s).toString(), u"image/webp"_s);
+        QCOMPARE(obj.value(u"patchedAnimated"_s).toBool(), true);
+        QCOMPARE(obj.value(u"patchedAnimDur"_s).toInt(), 250);
+        QCOMPARE(obj.value(u"patchedFirstFrameLen"_s).toInt(), obj.value(u"msgFirstFrameLen"_s).toInt());
+        QCOMPARE(obj.value(u"patchedWidth"_s).toInt(), 512);
     }
 };
 

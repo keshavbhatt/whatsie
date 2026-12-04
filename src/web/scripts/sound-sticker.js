@@ -331,6 +331,44 @@
         return false;
     }
 
+    function inspectAnimatedWebpInfo(bytes) {
+        var info = {
+            isAnimated: isAnimatedWebpBytes(bytes),
+            firstFrameLength: undefined,
+            singleLoopDuration: 0,
+            animationDuration: 0
+        };
+        if (!bytes || bytes.length < 20 ||
+            readFourCC(bytes, 0) !== 'RIFF' || readFourCC(bytes, 8) !== 'WEBP') {
+            return info;
+        }
+        var offset = 12;
+        var totalDur = 0;
+        var frameCount = 0;
+        while (offset + 8 <= bytes.length) {
+            var fourCC = readFourCC(bytes, offset);
+            var size = readUint32LE(bytes, offset + 4);
+            var nextOffset = offset + 8 + size + (size % 2);
+            if (nextOffset > bytes.length) {
+                break;
+            }
+            if (fourCC === 'ANMF' && size >= 16) {
+                frameCount++;
+                if (frameCount === 1) {
+                    info.firstFrameLength = nextOffset;
+                }
+                totalDur += Math.max(8, readUint24LE(bytes, offset + 8 + 12));
+            }
+            offset = nextOffset;
+        }
+        if (frameCount > 0) {
+            info.isAnimated = true;
+            info.singleLoopDuration = totalDur;
+            info.animationDuration = totalDur;
+        }
+        return info;
+    }
+
     // =========================================================================
     // Section B: WebM Opus -> RFC 7845 Ogg Opus Remuxer
     // =========================================================================
@@ -1534,24 +1572,32 @@
         if (!req) {
             return null;
         }
-        if (modulesMap) {
-            if (!Object.prototype.hasOwnProperty.call(modulesMap, id)) {
-                return null;
+        if (modulesMap && !Object.prototype.hasOwnProperty.call(modulesMap, id)) {
+            return null;
+        }
+        try {
+            var mod = req(id);
+            if (mod && (typeof mod === 'object' || typeof mod === 'function')) {
+                return mod;
             }
+        } catch (e) {
+            // Fall through to already-initialized modulesMap exports if available
+        }
+        if (modulesMap) {
             var rec = modulesMap[id];
-            if (rec) {
-                var loaded = rec.exports || (rec.publicModule && rec.publicModule.exports) || rec.defaultExport;
+            if (rec && rec.factoryFinished !== false) {
+                var loaded = rec.defaultExport || rec.exports || (rec.publicModule && rec.publicModule.exports);
+                if (loaded && typeof loaded === 'object' && loaded.default &&
+                    (typeof loaded.default === 'object' || typeof loaded.default === 'function') &&
+                    Object.keys(loaded).length === 1) {
+                    loaded = loaded.default;
+                }
                 if (loaded && (typeof loaded === 'object' || typeof loaded === 'function')) {
                     return loaded;
                 }
             }
         }
-        try {
-            var mod = req(id);
-            return (mod && (typeof mod === 'object' || typeof mod === 'function')) ? mod : null;
-        } catch (e) {
-            return null;
-        }
+        return null;
     }
 
     function findModuleWithExport(req, modulesMap, exportName, exactNames, namePattern) {
@@ -1572,6 +1618,9 @@
                 continue;
             }
             var entry = modulesMap[id];
+            if (entry && entry.factoryFinished === false) {
+                continue;
+            }
             var exp = entry && (entry.exports || (entry.publicModule && entry.publicModule.exports));
             if (exp && typeof exp[exportName] === 'function') {
                 return { moduleId: id, mod: exp };
@@ -1611,6 +1660,9 @@
                 continue;
             }
             var entry = modulesMap[ids[j]];
+            if (entry && entry.factoryFinished === false) {
+                continue;
+            }
             var exp = entry && (entry.exports || (entry.publicModule && entry.publicModule.exports));
             if (isE2EModule(exp)) {
                 return exp;
@@ -1746,16 +1798,37 @@
         return uint8ArrayToBase64(bytes);
     }
 
-    function getUploadQpl(req, modulesMap) {
+    function getUploadQpl(req, modulesMap, uploadType, byteLength) {
         var qplMod = safeRequire(req, 'WAWebStartMediaUploadQpl', modulesMap);
         if (!qplMod || typeof qplMod.startMediaUploadQpl !== 'function') {
             return undefined;
         }
         try {
-            return qplMod.startMediaUploadQpl({ entryPoint: 'MediaUpload' });
+            var opts = { entryPoint: 'MediaUpload' };
+            if (uploadType) {
+                opts.mediaType = uploadType;
+            }
+            if (typeof byteLength === 'number') {
+                opts.byteLength = byteLength;
+            }
+            return qplMod.startMediaUploadQpl(opts);
         } catch (e) {
             return undefined;
         }
+    }
+
+    function getUploadOrigin(req, modulesMap) {
+        var originMod = safeRequire(req, 'WAWebWamEnumUploadOriginType', modulesMap);
+        var types = originMod && originMod.UPLOAD_ORIGIN_TYPE;
+        if (types && typeof types === 'object') {
+            if (types.STICKER_WEB !== undefined) {
+                return types.STICKER_WEB;
+            }
+            if (types.UNKNOWN !== undefined) {
+                return types.UNKNOWN;
+            }
+        }
+        return 1;
     }
 
     function errorMessage(err) {
@@ -1770,13 +1843,18 @@
 
         return sha256Base64(bytes).then(function (filehash) {
             var mediaKey = randomMediaKeyBase64();
-            var uploadQpl = getUploadQpl(req, modulesMap);
+            var uploadQpl = getUploadQpl(req, modulesMap, uploadType, bytes.byteLength);
             var controller = new AbortController();
             var args = {
                 blob: file,
                 type: uploadType,
                 signal: controller.signal,
-                mediaKey: mediaKey
+                mediaKey: mediaKey,
+                uploadOrigin: getUploadOrigin(req, modulesMap),
+                fileOrigin: null,
+                userUploadAttemptCount: 0,
+                forwardedFromWeb: false,
+                isViewOnce: false
             };
             if (uploadQpl !== undefined) {
                 args.uploadQpl = uploadQpl;
@@ -2100,7 +2178,7 @@
                 req,
                 modulesMap,
                 'createMsgProtobuf',
-                ['WAWebCreateMsgProtobuf', 'WAWebMsgProtobuf', 'WAWebProtobufCreateMsg'],
+                ['WAWebE2EProtoGenerator', 'WAWebCreateMsgProtobuf', 'WAWebMsgProtobuf', 'WAWebProtobufCreateMsg'],
                 /^WAWeb.*Proto/i
             );
             if (createProtoFound) {
@@ -2310,11 +2388,113 @@
         });
     }
 
-    function dispatchAddAndSend(sendAction, chat, message, onQueued) {
+    function cacheStickerBlobInMemory(req, modulesMap, filehash, webpBlob) {
+        if (!filehash || !webpBlob) {
+            return false;
+        }
+        var cacheMod = safeRequire(req, 'WAWebMediaInMemoryBlobCache', modulesMap);
+        var cache = cacheMod && (cacheMod.InMemoryMediaBlobCache || cacheMod);
+        if (cache && typeof cache.put === 'function') {
+            try {
+                cache.put(filehash, webpBlob);
+                return true;
+            } catch (e) {
+                // Ignore cache errors
+            }
+        }
+        return false;
+    }
+
+    function makeStickerBeforeSend(req, modulesMap, webpFile, filehash, webpInfo, emojis) {
+        var info = webpInfo || { isAnimated: false, firstFrameLength: undefined, singleLoopDuration: 0, animationDuration: 0 };
+        var emojiList = (emojis && emojis.length) ? emojis : ['🔊'];
+        return function beforeSendSticker(msgModel) {
+            var cached = cacheStickerBlobInMemory(req, modulesMap, filehash, webpFile);
+            if (!msgModel || !msgModel.mediaData || typeof msgModel.mediaData.set !== 'function') {
+                return Promise.resolve();
+            }
+            var patch = {
+                type: 'sticker',
+                mimetype: 'image/webp',
+                filehash: filehash,
+                isAnimated: Boolean(info.isAnimated),
+                animationDuration: info.animationDuration || 0,
+                singleLoopDuration: info.singleLoopDuration || 0,
+                fullWidth: STICKER_SIZE,
+                fullHeight: STICKER_SIZE,
+                size: webpFile.size,
+                emojis: emojiList,
+                stickerPremiumStatus: 0,
+                mediaStage: 'RESOLVED'
+            };
+            if (info.firstFrameLength) {
+                patch.firstFrameLength = info.firstFrameLength;
+            }
+
+            var mediaTypes = safeRequire(req, 'WAWebMediaTypes', modulesMap);
+            var resolvedMediaStage = mediaTypes && mediaTypes.MediaDataStage && mediaTypes.MediaDataStage.RESOLVED;
+            if (resolvedMediaStage !== undefined) {
+                patch.mediaStage = resolvedMediaStage;
+            }
+
+            var finalize = function () {
+                msgModel.mediaData.set(patch);
+                if (msgModel.mediaObject && typeof msgModel.mediaObject.consolidate === 'function') {
+                    var moPatch = Object.assign({}, patch);
+                    var resolvedDownload = mediaTypes && mediaTypes.DownloadStage && mediaTypes.DownloadStage.RESOLVED;
+                    var uploadedStage = mediaTypes && mediaTypes.UploadStage && mediaTypes.UploadStage.UPLOADED;
+                    if (resolvedDownload !== undefined) {
+                        moPatch.downloadStage = resolvedDownload;
+                    }
+                    if (uploadedStage !== undefined) {
+                        moPatch.uploadStage = uploadedStage;
+                    }
+                    delete moPatch.type;
+                    delete moPatch.mediaStage;
+                    try {
+                        msgModel.mediaObject.consolidate(moPatch);
+                    } catch (e) {
+                        // Ignore consolidation error; mediaData is already populated
+                    }
+                }
+            };
+
+            if (cached) {
+                var gatherMod = safeRequire(req, 'WAWebMediaGatherAndSetMetadataNoOpaque', modulesMap);
+                if (msgModel.mediaObject && gatherMod && typeof gatherMod.gatherAndSetMetadataNoOpaque === 'function') {
+                    return Promise.resolve(gatherMod.gatherAndSetMetadataNoOpaque(msgModel.mediaObject, webpFile))
+                        .catch(function () {})
+                        .then(finalize);
+                }
+                finalize();
+                return Promise.resolve();
+            }
+
+            var OpaqueData = resolveOpaqueData(safeRequire(req, 'WAWebMediaOpaqueData', modulesMap));
+            if (OpaqueData) {
+                return OpaqueData.createFromData(webpFile, 'image/webp').then(function (blob) {
+                    patch.mediaBlob = blob;
+                    if (blob && typeof blob.url === 'function') {
+                        patch.renderableUrl = blob.url();
+                    }
+                    finalize();
+                }).catch(function () {
+                    finalize();
+                });
+            }
+            finalize();
+            return Promise.resolve();
+        };
+    }
+
+    function dispatchAddAndSend(sendAction, chat, message, onQueued, beforeSend) {
         if (!sendAction || typeof sendAction.addAndSendMsgToChat !== 'function') {
             return Promise.reject(new Error('WAWebSendMsgChatAction.addAndSendMsgToChat unavailable'));
         }
-        return Promise.resolve(sendAction.addAndSendMsgToChat(chat, message)).then(function (rawResult) {
+        var rawCall = beforeSend
+            ? sendAction.addAndSendMsgToChat(chat, message, beforeSend)
+            : sendAction.addAndSendMsgToChat(chat, message);
+        return Promise.resolve(rawCall).then(function (rawResult) {
             if (!Array.isArray(rawResult)) {
                 return;
             }
@@ -2438,10 +2618,17 @@
                     pendingAudioStickers.set(cleanupKeys[j], entry);
                 }
 
+                var webpInfo = inspectAnimatedWebpInfo(webpCopy);
+                var emojiList = (emojis && emojis.length) ? emojis : ['🔊'];
+                cacheStickerBlobInMemory(req, modulesMap, stickerUpload.filehash, webpFile);
                 var message = Object.assign({}, baseMsg, stickerUpload.rawInfo, {
                     id: baseMsg.id,
                     clientUrl: stickerUpload.url,
                     deprecatedMms3Url: stickerUpload.url,
+                    directPath: stickerUpload.directPath,
+                    mediaKey: stickerUpload.mediaKey,
+                    mediaKeyTimestamp: stickerUpload.mediaKeyTimestamp,
+                    encFilehash: stickerUpload.encFilehash,
                     uploadhash: stickerUpload.encFilehash,
                     size: webpFile.size,
                     type: 'sticker',
@@ -2449,15 +2636,22 @@
                     filehash: stickerUpload.filehash,
                     width: STICKER_SIZE,
                     height: STICKER_SIZE,
-                    isAnimated: isAnimatedWebpBytes(webpCopy),
+                    isAnimated: webpInfo.isAnimated,
                     stickerSentTs: Date.now(),
                     stickerPremiumStatus: 0,
+                    emojis: emojiList,
                     stickerAudio: stickerAudio
                 });
+                if (webpInfo.firstFrameLength) {
+                    message.firstFrameLength = webpInfo.firstFrameLength;
+                }
                 delete message.__x_id;
 
                 var queued = false;
-                return dispatchAddAndSend(sendAction, chat, message, function () { queued = true; })
+                var beforeSend = makeStickerBeforeSend(
+                    req, modulesMap, webpFile, stickerUpload.filehash, webpInfo, emojiList
+                );
+                return dispatchAddAndSend(sendAction, chat, message, function () { queued = true; }, beforeSend)
                     .then(function () {
                         return { ok: true, method: 'WAWebNativeStickerAudio' };
                     })
@@ -2496,10 +2690,16 @@
         var path1 = (!chat.isNewsletter && sendAction && typeof sendAction.addAndSendMsgToChat === 'function')
             ? uploadViaUploadManager(req, modulesMap, file, copy, 'sticker').then(function (uploaded) {
                 return buildBaseOutgoingMessage(req, modulesMap, chat).then(function (baseMsg) {
+                    var webpInfo = inspectAnimatedWebpInfo(copy);
+                    cacheStickerBlobInMemory(req, modulesMap, uploaded.filehash, file);
                     var message = Object.assign({}, baseMsg, uploaded.rawInfo, {
                         id: baseMsg.id,
                         clientUrl: uploaded.url,
                         deprecatedMms3Url: uploaded.url,
+                        directPath: uploaded.directPath,
+                        mediaKey: uploaded.mediaKey,
+                        mediaKeyTimestamp: uploaded.mediaKeyTimestamp,
+                        encFilehash: uploaded.encFilehash,
                         uploadhash: uploaded.encFilehash,
                         size: file.size,
                         type: 'sticker',
@@ -2507,10 +2707,14 @@
                         filehash: uploaded.filehash,
                         width: STICKER_SIZE,
                         height: STICKER_SIZE,
-                        isAnimated: animated
+                        isAnimated: webpInfo.isAnimated
                     });
+                    if (webpInfo.firstFrameLength) {
+                        message.firstFrameLength = webpInfo.firstFrameLength;
+                    }
                     delete message.__x_id;
-                    return dispatchAddAndSend(sendAction, chat, message).then(function () {
+                    var beforeSend = makeStickerBeforeSend(req, modulesMap, file, uploaded.filehash, webpInfo, []);
+                    return dispatchAddAndSend(sendAction, chat, message, null, beforeSend).then(function () {
                         return { ok: true, method: 'WAWebUploadManager+addAndSendMsgToChat' };
                     });
                 });
@@ -2565,6 +2769,7 @@
         /\b(create|crear|criar|cr[ée]er|erstellen|crea)\b.*\bsticker\b|\bsticker\b.*\b(create|crear|criar|cr[ée]er|erstellen|crea)\b|\b(new|nuevo|nueva)\s+sticker\b/i;
     var CREATE_SHORT_LABEL_RE = /^(create|crear|criar|cr[ée]er|erstellen|crea)$/i;
     var CREATE_ICON_RE = /plus|add|create/i;
+    var CREATE_STICKER_ID_RE = /mi-attach-sticker|sticker-plus-create/i;
 
     function isCreateStickerControl(signals) {
         if (!signals || typeof signals !== 'object') {
@@ -2574,13 +2779,21 @@
             .filter(function (v) { return typeof v === 'string' && v.trim().length > 0; })
             .join(' ');
 
-        if (CREATE_STICKER_PHRASE_RE.test(attrs)) {
+        if (CREATE_STICKER_PHRASE_RE.test(attrs) || CREATE_STICKER_ID_RE.test(attrs)) {
+            return true;
+        }
+
+        var iconNames = signals.iconNames || [];
+        if (iconNames.some(function (name) { return CREATE_STICKER_ID_RE.test(name); })) {
             return true;
         }
 
         var trimmedText = (signals.text || '').trim();
+        if (CREATE_STICKER_PHRASE_RE.test(trimmedText)) {
+            return true;
+        }
+
         if (CREATE_SHORT_LABEL_RE.test(trimmedText)) {
-            var iconNames = signals.iconNames || [];
             var hasPlusIcon = iconNames.some(function (name) { return CREATE_ICON_RE.test(name); });
             if (signals.hasSvg === true || hasPlusIcon) {
                 return true;
@@ -2622,14 +2835,28 @@
         if (typeof accept !== 'string') {
             return false;
         }
-        var lower = accept.toLowerCase();
-        if (lower.indexOf('image/') === -1) {
-            return false;
+        var parts = accept.toLowerCase().split(',');
+        var hasImage = false;
+        for (var i = 0; i < parts.length; i++) {
+            var token = parts[i].trim();
+            if (!token) {
+                continue;
+            }
+            if (token === '*' || token === '*/*') {
+                return false;
+            }
+            if (token.indexOf('/') !== -1) {
+                if (token.indexOf('image/') !== 0) {
+                    return false;
+                }
+                hasImage = true;
+                continue;
+            }
+            if (VIDEO_EXT_RE.test('a' + token)) {
+                return false;
+            }
         }
-        if (lower.indexOf('video/') !== -1 || lower.indexOf('audio/') !== -1 || lower.indexOf('*') !== -1) {
-            return false;
-        }
-        return true;
+        return hasImage;
     }
 
     function isVideoFile(file) {
@@ -2751,7 +2978,7 @@
         if (armedState.disarmTimer !== null) {
             window.clearTimeout(armedState.disarmTimer);
         }
-        armedState.disarmTimer = window.setTimeout(disarmInput, 120000);
+        armedState.disarmTimer = window.setTimeout(disarmInput, 600000);
 
         if (armedState.acceptRestoreTimer !== null) {
             window.clearTimeout(armedState.acceptRestoreTimer);
@@ -2783,15 +3010,18 @@
         }
         var now = Date.now();
         var inSide = Boolean(target.closest('#side'));
-        var control = target.closest('button, [role="button"], li, label');
+        var control = target.closest('button, [role="button"], [role="menuitem"], li, label');
         var matchedSticker = !inSide && control ? isCreateStickerControl(extractCreateControlSignals(control)) : false;
         lastInteraction.at = now;
         lastInteraction.inSide = inSide;
         lastInteraction.isStickerCreate = matchedSticker;
         if (matchedSticker) {
             lastInteraction.stickerFlowUntil = now + 8000;
-        } else if (inSide) {
+        } else if (control || inSide) {
             lastInteraction.stickerFlowUntil = 0;
+            if (armedState.input) {
+                disarmInput();
+            }
         }
     }
 
@@ -2870,7 +3100,7 @@
             'background:rgba(11,20,26,0.72);backdrop-filter:blur(4px);font-family:Segoe UI,Helvetica Neue,Helvetica,Arial,sans-serif;' +
             '}' +
             '#' + MODAL_ID + ' .wss-card{' +
-            'width:min(420px,92vw);max-height:92vh;overflow-y:auto;border-radius:16px;padding:18px 20px;' +
+            'width:min(440px,92vw);max-height:92vh;overflow-y:auto;border-radius:16px;padding:18px 20px;' +
             'box-shadow:0 20px 60px rgba(0,0,0,0.45);display:flex;flex-direction:column;gap:12px;box-sizing:border-box;' +
             'background:#ffffff;color:#111b21;border:1px solid rgba(11,20,26,0.1);' +
             '}' +
@@ -2883,18 +3113,21 @@
             '#' + MODAL_ID + ' .wss-x{border:none;background:transparent;color:inherit;font-size:20px;line-height:1;' +
             'cursor:pointer;padding:4px 8px;border-radius:8px;opacity:0.75;}' +
             '#' + MODAL_ID + ' .wss-x:hover{opacity:1;background:rgba(128,128,128,0.16);}' +
-            '#' + MODAL_ID + ' .wss-stage{display:flex;flex-direction:column;align-items:center;gap:8px;}' +
+            '#' + MODAL_ID + ' .wss-stage{display:flex;flex-direction:column;align-items:center;gap:10px;}' +
             '#' + MODAL_ID + ' .wss-canvas{width:260px;height:260px;border-radius:14px;background:#0b141a;' +
             'cursor:grab;touch-action:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.08);}' +
             '#' + MODAL_ID + ' .wss-canvas:active{cursor:grabbing;}' +
-            '#' + MODAL_ID + ' .wss-row{display:flex;align-items:center;gap:10px;width:100%;}' +
-            '#' + MODAL_ID + ' .wss-lbl{font-size:12.5px;min-width:60px;opacity:0.86;}' +
-            '#' + MODAL_ID + ' .wss-val{font-size:12px;min-width:40px;text-align:right;font-variant-numeric:tabular-nums;opacity:0.8;}' +
-            '#' + MODAL_ID + ' input[type="range"]{flex:1;accent-color:#00a884;cursor:pointer;}' +
+            '#' + MODAL_ID + ' .wss-stage-actions{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;flex-wrap:wrap;}' +
+            '#' + MODAL_ID + ' .wss-row{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;}' +
+            '#' + MODAL_ID + ' .wss-lbl{font-size:12.5px;min-width:60px;flex-shrink:0;opacity:0.86;}' +
+            '#' + MODAL_ID + ' .wss-val{font-size:12px;min-width:42px;flex-shrink:0;text-align:right;font-variant-numeric:tabular-nums;opacity:0.8;}' +
+            '#' + MODAL_ID + ' input[type="range"]{flex:1;min-width:0;accent-color:#00a884;cursor:pointer;}' +
             '#' + MODAL_ID + ' .wss-btn{border:1px solid rgba(128,128,128,0.28);background:transparent;color:inherit;' +
-            'border-radius:20px;padding:6px 13px;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;}' +
+            'border-radius:20px;padding:6px 14px;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;flex-shrink:0;}' +
             '#' + MODAL_ID + ' .wss-btn:hover:not(:disabled){background:rgba(128,128,128,0.12);}' +
             '#' + MODAL_ID + ' .wss-btn:disabled{opacity:0.5;cursor:not-allowed;}' +
+            '#' + MODAL_ID + ' .wss-accent{border-color:rgba(0,168,132,0.55);color:#00a884;}' +
+            '#' + MODAL_ID + ' .wss-accent:hover:not(:disabled){background:rgba(0,168,132,0.12);}' +
             '#' + MODAL_ID + ' .wss-primary{background:#00a884;border-color:#00a884;color:#ffffff;font-weight:600;padding:8px 18px;}' +
             '#' + MODAL_ID + ' .wss-primary:hover:not(:disabled){background:#029676;}' +
             '#' + MODAL_ID + ' .wss-check{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;user-select:none;}' +
@@ -2973,13 +3206,15 @@
             '  </div>' +
             '  <div class="wss-stage">' +
             '    <canvas class="wss-canvas" data-el="canvas" width="512" height="512"></canvas>' +
-            '    <div class="wss-row">' +
-            '      <span class="wss-lbl">Zoom</span>' +
-            '      <input type="range" data-el="zoom" min="1" max="4" step="0.05" value="1" />' +
-            '      <span class="wss-val" data-el="zoom-val">1.0×</span>' +
-            '      <button type="button" class="wss-btn" data-el="center">Reset</button>' +
-            '      <button type="button" class="wss-btn" data-el="preview">▶ Preview</button>' +
+            '    <div class="wss-stage-actions">' +
+            '      <button type="button" class="wss-btn wss-accent" data-el="preview">▶ Preview</button>' +
+            '      <button type="button" class="wss-btn" data-el="center">Reset crop</button>' +
             '    </div>' +
+            '  </div>' +
+            '  <div class="wss-row">' +
+            '    <span class="wss-lbl">Zoom</span>' +
+            '    <input type="range" data-el="zoom" min="1" max="4" step="0.05" value="1" />' +
+            '    <span class="wss-val" data-el="zoom-val">1.0×</span>' +
             '  </div>' +
             '  <div class="wss-row">' +
             '    <span class="wss-lbl">Start</span>' +
@@ -2991,7 +3226,7 @@
             '    <input type="range" data-el="dur" min="0.5" max="10" step="0.1" value="5" />' +
             '    <span class="wss-val" data-el="dur-val">5.0s</span>' +
             '  </div>' +
-            '  <div class="wss-row" style="justify-content:space-between;">' +
+            '  <div class="wss-row" style="justify-content:space-between;flex-wrap:wrap;">' +
             '    <label class="wss-check">' +
             '      <input type="checkbox" data-el="sound-on" checked />' +
             '      <span>Include sound</span>' +
@@ -3396,6 +3631,7 @@
         buildWhatsAppExifPayload: buildWhatsAppExifPayload,
         muxAnimatedWebp: muxAnimatedWebp,
         isAnimatedWebpBytes: isAnimatedWebpBytes,
+        inspectAnimatedWebpInfo: inspectAnimatedWebpInfo,
         oggCrc32: oggCrc32,
         opusPacketSamples48k: opusPacketSamples48k,
         remuxWebmOpusToOgg: remuxWebmOpusToOgg,
