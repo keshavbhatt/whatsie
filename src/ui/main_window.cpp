@@ -305,6 +305,15 @@ void MainWindow::quit()
     QApplication::quit();
 }
 
+bool MainWindow::event(QEvent* event)
+{
+    if (event->type() == QEvent::Destroy && !m_quitting && !QApplication::closingDown()) {
+        qCInfo(lcUi) << "main window destroyed; quitting";
+        quit();
+    }
+    return QMainWindow::event(event);
+}
+
 void MainWindow::closeEvent(QCloseEvent* event)
 {
     if (!m_quitting && m_settings.closeAction() == core::CloseAction::MinimizeToTray &&
@@ -316,6 +325,7 @@ void MainWindow::closeEvent(QCloseEvent* event)
         event->ignore();
         return;
     }
+    m_quitting = true;
     saveWindowState();
     event->accept();
     QApplication::quit();
