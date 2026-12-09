@@ -52,6 +52,7 @@ qt_add_resources(whatsie_web "scripts"
         scripts/file-drop.js
         scripts/chat-list-collapse.js
         scripts/hide-meta-ai.js
+        scripts/sound-sticker.js
 )
 
 target_link_libraries(whatsie_web
