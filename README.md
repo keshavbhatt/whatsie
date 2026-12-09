@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="screenshots/banner.png" alt="Whatsie — WhatsApp Web, in a real desktop app" width="100%">
+  <img src="screenshots/banner.png" alt="Whatsie: WhatsApp Web, in a real desktop app" width="100%">
 </p>
 
 <h1 align="center">Whatsie</h1>
@@ -7,8 +7,8 @@
 <p align="center">
   <b>WhatsApp Web, in a real desktop app.</b><br>
   Native notifications, a tray unread badge, calls and screen share, a real downloads
-  manager, themes that follow the page, spell check, a proxy, and an optional app lock —
-  lightweight and open source, built with Qt&nbsp;6.
+  manager, themes that follow the page, spell check, a proxy, and an optional app lock.
+  Lightweight and open source, built with Qt&nbsp;6.
 </p>
 
 <p align="center">
@@ -24,7 +24,7 @@
 
 WhatsApp Web is great, but a browser tab is a poor home for it. Whatsie gives it a real
 window: it stays in your tray, tells you when a message arrives, opens your downloads where
-you expect them, and gets out of the way. It’s a thin, native shell — **no Electron** — so it
+you expect them, and gets out of the way. It’s a thin, native shell, **no Electron**, so it
 starts fast and stays light.
 
 ## Screenshots
@@ -72,27 +72,27 @@ starts fast and stays light.
 - HTTP / SOCKS5 network proxy with authentication.
 
 **Honest about problems**
-- A built-in **Report a bug** flow that pre-fills a GitHub issue with diagnostics — and the
-  last crash, if there was one — while keeping your messages private.
+- A built-in **Report a bug** flow that pre-fills a GitHub issue with diagnostics, and the
+  last crash if there was one, while keeping your messages private.
 
 ## Install
 
 ### Linux
 
 <p align="center">
-  <a href="https://snapcraft.io/whatsie"><img alt="Get it from the Snap Store" height="56" src="https://snapcraft.io/static/images/badges/en/snap-store-black.svg"></a>
-  &nbsp;&nbsp;
-  <a href="https://flathub.org/apps/com.ktechpit.whatsie"><img alt="Get it on Flathub" height="52" src="https://dl.flathub.org/assets/badges/flathub-badge-en.svg"></a>
+  <a href="https://snapcraft.io/whatsie"><img src="screenshots/badges/snap-store.png" alt="Get it from the Snap Store" height="56"></a>
+  <a href="https://flathub.org/apps/com.ktechpit.whatsie"><img src="screenshots/badges/flathub.png" alt="Get it on Flathub" height="56"></a>
+  <a href="https://github.com/keshavbhatt/whatsie/releases/latest"><img src="screenshots/badges/appimage.png" alt="Download as an AppImage" height="56"></a>
 </p>
 
 ```sh
-# Snap — any distro with snapd
+# Snap: any distro with snapd
 sudo snap install whatsie
 
-# Flatpak — from Flathub
+# Flatpak: from Flathub
 flatpak install flathub com.ktechpit.whatsie
 
-# Arch Linux (AUR) — builds from source
+# Arch Linux (AUR): builds from source
 yay -S whatsie      # or: paru -S whatsie
 ```
 
@@ -106,8 +106,8 @@ Make the AppImage executable and run it (`chmod +x whatsie-*.AppImage`); install
 Download the installer or portable build from the
 [latest release](https://github.com/keshavbhatt/whatsie/releases/latest):
 
-- **`whatsie-<version>-x64.msi`** — installer (Start Menu + Desktop shortcuts, in-place upgrades)
-- **`whatsie-<version>-windows-x64.zip`** — portable, no install required
+- **`whatsie-<version>-x64.msi`**: installer (Start Menu + Desktop shortcuts, in-place upgrades)
+- **`whatsie-<version>-windows-x64.zip`**: portable, no install required
 
 Windows 10/11, 64-bit; it bundles its own Qt runtime.
 
@@ -118,7 +118,7 @@ French, Italian, Russian, Ukrainian). Turn it on and pick a language in
 **Settings → Advanced → Spell check**.
 
 To add a language that isn't bundled, drop its Chromium `<code>.bdic` file into
-the dictionaries folder — the **Open folder…** button in that same settings
+the dictionaries folder. The **Open folder…** button in that same settings
 section takes you straight there (then reopen the dialog to pick the language):
 
 - **Snap:** `~/snap/whatsie/current/.local/share/ktechpit/whatsie/qtwebengine_dictionaries/`
@@ -164,13 +164,13 @@ ctest --test-dir build --output-on-failure
 ```
 
 Packagers can bundle only selected spell-check dictionaries with, e.g.,
-`-DWHATSIE_DICTIONARIES="en-US;de-DE"` (empty — the default — bundles every
+`-DWHATSIE_DICTIONARIES="en-US;de-DE"` (empty, the default, bundles every
 Hunspell dictionary found in `-DWHATSIE_HUNSPELL_DIR`, `/usr/share/hunspell`).
 
 ## Project layout
 
 ```
-src/core      pure logic (settings, services) — Qt Core only, unit-tested
+src/core      pure logic (settings, services), Qt Core only, unit-tested
 src/web       WebEngine profile/page/view, injected scripts, the JS↔C++ bridge
 src/platform  OS backends behind interfaces (notifications, autostart, files, …)
 src/ui        QtWidgets: main window, dialogs, tray, lock screen
@@ -182,7 +182,7 @@ snap/         snap packaging (built in CI)
 ## Contributing
 
 Found a bug? The fastest path is **Menu → About → Report a bug…**, which opens a pre-filled
-issue with the diagnostics already attached. Otherwise, open an issue or a pull request —
+issue with the diagnostics already attached. Otherwise, open an issue or a pull request;
 the test suite runs with `scripts/dev-build.sh --tests`.
 
 ## License
