@@ -82,6 +82,7 @@ starts fast and stays light.
 <p align="center">
   <a href="https://snapcraft.io/whatsie"><img src="screenshots/badges/snap-store.png" alt="Get it from the Snap Store" height="56"></a>
   <a href="https://flathub.org/apps/com.ktechpit.whatsie"><img src="screenshots/badges/flathub.png" alt="Get it on Flathub" height="56"></a>
+  <a href="https://aur.archlinux.org/packages/whatsie"><img src="screenshots/badges/aur.png" alt="Get it from the AUR" height="56"></a>
   <a href="https://github.com/keshavbhatt/whatsie/releases/latest"><img src="screenshots/badges/appimage.png" alt="Download as an AppImage" height="56"></a>
 </p>
 
