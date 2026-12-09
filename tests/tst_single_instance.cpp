@@ -60,6 +60,17 @@ private Q_SLOTS:
         QVERIFY(next.isPrimary());
     }
 
+    void releaseAllowsNewPrimaryWhileOldLives()
+    {
+        SingleInstance primary(m_key);
+        QVERIFY(primary.isPrimary());
+        primary.release();
+        QVERIFY(!primary.isPrimary());
+
+        SingleInstance next(m_key);
+        QVERIFY(next.isPrimary());
+    }
+
     void keyDependsOnProfile()
     {
         QVERIFY(whatsie::app::instanceKeyFor(QString()).contains(u"default"_s));

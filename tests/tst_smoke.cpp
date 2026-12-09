@@ -6,8 +6,11 @@
 #include "ui/main_window.h"
 
 #include <QApplication>
+#include <QEvent>
+#include <QEventLoop>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QTimer>
 
 using namespace Qt::StringLiterals;
 
@@ -36,6 +39,31 @@ private Q_SLOTS:
         window.showAndRaise();
         QTest::qWait(50);
         window.close();
+    }
+
+    void quitsWhenWindowIsDestroyed()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        whatsie::core::Settings settings(dir.filePath(u"destroy.ini"_s));
+        whatsie::core::ThemeService theme(settings);
+
+        whatsie::ui::MainWindow window(settings, theme);
+        window.start(false);
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+
+        QEventLoop loop;
+        bool timedOut = false;
+        QTimer::singleShot(2000, &loop, [&] {
+            timedOut = true;
+            loop.quit();
+        });
+        QTimer::singleShot(0, &window, [&] {
+            QEvent destroyEvent(QEvent::Destroy);
+            QCoreApplication::sendEvent(&window, &destroyEvent);
+        });
+        loop.exec();
+        QVERIFY(!timedOut);
     }
 };
 

@@ -87,6 +87,13 @@ Application::Application(int& argc, char** argv)
         return;
     }
     connect(m_instance.get(), &SingleInstance::commandReceived, this, &Application::dispatchCommand);
+    // Drop the IPC socket as soon as shutdown starts so a slow teardown (or
+    // immediate relaunch) never leaves a stale primary blocking new launches.
+    connect(this, &QCoreApplication::aboutToQuit, this, [this] {
+        if (m_instance) {
+            m_instance->release();
+        }
+    });
 
     m_settings = std::make_unique<core::Settings>();
     m_theme = std::make_unique<core::ThemeService>(*m_settings);
