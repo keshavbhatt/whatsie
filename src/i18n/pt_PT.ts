@@ -318,7 +318,7 @@ Clique para ver os detalhes</translation>
     <message>
         <location filename="../ui/actions.cpp" line="31"/>
         <source>Downloads…</source>
-        <translation>Teansferências…</translation>
+        <translation>Transferências…</translation>
     </message>
     <message>
         <location filename="../ui/actions.cpp" line="32"/>
@@ -755,7 +755,7 @@ Recarregue para tentar novamente, ou saia. Se continuar a acontecer, use Configu
 Your downloaded files are kept.</source>
         <translation>Isto remove a sessão do WhatsApp e todos os dados na cache deste computador. O Whatsie será encerrado; ao iniciá-lo novamente, vincula o seu telefone com o código QR.
 
-Os seus ficheiros trasnferidos são mantidos.</translation>
+Os seus ficheiros transferidos são mantidos.</translation>
     </message>
     <message>
         <location filename="../ui/main_window.cpp" line="738"/>
@@ -825,7 +825,7 @@ Os seus ficheiros trasnferidos são mantidos.</translation>
     <message>
         <location filename="../ui/passcode_dialog.cpp" line="68"/>
         <source>The new passcodes do not match.</source>
-        <translation>Os novos códigos-passes não coincidem.</translation>
+        <translation>Os novos códigos-passe não coincidem.</translation>
     </message>
 </context>
 <context>
@@ -1299,12 +1299,12 @@ O seu código-passe de bloqueio é mantido. Algumas alterações têm efeito dep
     <message>
         <location filename="../ui/settings_dialog.cpp" line="644"/>
         <source>Route WebRTC through public interfaces only</source>
-        <translation>Encaminhar o WebRTC apenas através de interfaces públicos</translation>
+        <translation>Encaminhar o WebRTC apenas através de interfaces públicas</translation>
     </message>
     <message>
         <location filename="../ui/settings_dialog.cpp" line="645"/>
         <source>Hides local network addresses from calls. May break calls on some networks. Takes effect after a reload.</source>
-        <translation>Oculta os endereços de rede local nas chamadas. Pode impedir chamadas nalgumas algumas redes. Tem efeito após recarregar.</translation>
+        <translation>Oculta os endereços de rede local nas chamadas. Pode impedir chamadas nalgumas redes. Tem efeito após recarregar.</translation>
     </message>
     <message>
         <location filename="../ui/settings_dialog.cpp" line="666"/>
@@ -1410,7 +1410,7 @@ O seu código-passe de bloqueio é mantido. Algumas alterações têm efeito dep
     <message>
         <location filename="../ui/settings_dialog.cpp" line="787"/>
         <source>Show other Ktechpit apps on the lock screen</source>
-        <translation>Mostrar outras aplicações da Ktechpit na ecrã de bloqueio</translation>
+        <translation>Mostrar outras aplicações da Ktechpit no ecrã de bloqueio</translation>
     </message>
     <message>
         <location filename="../ui/settings_dialog.cpp" line="799"/>
