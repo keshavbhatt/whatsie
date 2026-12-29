@@ -67,6 +67,8 @@ private:
     void setupUi();
     void connectActions();
     void connectWebView();
+    /// The page title, marked while sounds are muted (#430).
+    void updateWindowTitle();
     void restoreWindowState();
     void saveWindowState();
     void maybeShowGpuFallbackNotice();
