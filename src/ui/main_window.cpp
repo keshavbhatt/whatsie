@@ -173,8 +173,9 @@ void MainWindow::connectWebView()
     connect(m_webView, &web::WebView::fullScreenRequested, this,
             [this](bool on) { m_actions->fullScreen->setChecked(on); });
     connect(m_webView, &web::WebView::renderProcessGaveUp, this, &MainWindow::handleRenderProcessGaveUp);
-    connect(m_webView, &QWebEngineView::titleChanged, this,
-            [this](const QString& title) { setWindowTitle(title.isEmpty() ? u"WhatsApp"_s : title); });
+    connect(m_webView, &QWebEngineView::titleChanged, this, &MainWindow::updateWindowTitle);
+    connect(&m_settings, &core::Settings::mutedChanged, this, &MainWindow::updateWindowTitle);
+    updateWindowTitle();
     connect(m_webView, &web::WebView::permissionPromptRequested, this,
             [this](const QWebEnginePermission& permission) {
                 askPermission(this, permission, [this, permission](bool allow) {
@@ -186,6 +187,14 @@ void MainWindow::connectWebView()
     connect(m_webView, &web::WebView::connectionChanged, m_tray, &TrayController::setConnected);
     connect(m_webView, &web::WebView::settingsRequested, this, &MainWindow::showSettings);
     connect(m_webView, &web::WebView::proxyAuthenticationRequired, this, &MainWindow::handleProxyAuth);
+}
+
+// Muting silences voice messages and calls too, so the window has to say so.
+void MainWindow::updateWindowTitle()
+{
+    const QString page = m_webView->title();
+    const QString title = page.isEmpty() ? u"WhatsApp"_s : page;
+    setWindowTitle(m_settings.muted() ? tr("%1 — Sounds muted").arg(title) : title);
 }
 
 // Screen sharing (getDisplayMedia). On Wayland the PipeWire desktop portal

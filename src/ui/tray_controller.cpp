@@ -250,6 +250,7 @@ void TrayController::watchSettings()
     });
     connect(&m_settings, &core::Settings::trayDimWhenDisconnectedChanged, this, [this] { rebuildIcon(); });
     connect(&m_settings, &core::Settings::trayHiddenChanged, this, [this] { applyTrayVisibility(); });
+    connect(&m_settings, &core::Settings::mutedChanged, this, [this] { updateTooltip(); });
 }
 
 void TrayController::rebuildIcon()
@@ -279,6 +280,9 @@ void TrayController::updateTooltip()
         const auto until = m_dnd.until();
         parts << (until ? tr("Do not disturb until %1").arg(until->toString(u"HH:mm"_s))
                         : tr("Do not disturb"));
+    }
+    if (m_settings.muted()) {
+        parts << tr("Sounds muted");
     }
     m_tray->setToolTip(parts.join(u" — "_s));
 }
