@@ -102,13 +102,55 @@
 
     // --- the rail button (mirrors nav-settings' proven approach) -------------
 
+    var OVERLAY = '[role="dialog"],[aria-modal="true"],[data-animate-modal-popup],'
+        + '[data-animate-modal-backdrop],[data-animate-media-viewer],'
+        + '[data-testid="drawer-fullscreen"],[data-testid="media-viewer-modal"]';
     var OVERLAY_OPEN = '[data-animate-media-viewer],[data-testid="media-viewer-modal"]';
     function overlayOpen() { return !!document.querySelector(OVERLAY_OPEN); }
 
+    // Same guards as nav-settings.js (issue #409): a rail entry is small, so
+    // anything inside one that renders bigger is a viewer or panel WhatsApp
+    // mounted there (e.g. the status viewer). Those are position:fixed and do
+    // not grow the entry's own box, so we inspect descendants' bounding rects.
+    var MAX_W = 72;
+    var MAX_H = 120;
+    var VIEWER_MIN = 160;
+    function coversArea(el) {
+        var r = el.getBoundingClientRect();
+        return r.width >= VIEWER_MIN && r.height >= VIEWER_MIN;
+    }
+    function hostsOverlay(root) {
+        if (coversArea(root)) { return true; }
+        var all = root.querySelectorAll('*');
+        for (var i = 0; i < all.length; i++) {
+            if (coversArea(all[i])) { return true; }
+        }
+        return false;
+    }
+    // Copy only the wrapper chain from `wrapper` down to `button`, plus the
+    // button itself, never sibling subtrees such as a hosted status/media viewer.
+    function cloneEntry(wrapper, button) {
+        if (wrapper === button) { return button.cloneNode(true); }
+        var path = [];
+        for (var n = button.parentElement; n && n !== wrapper; n = n.parentElement) {
+            path.unshift(n);
+        }
+        var root = wrapper.cloneNode(false);
+        var cur = root;
+        for (var i = 0; i < path.length; i++) {
+            var c = path[i].cloneNode(false);
+            cur.appendChild(c);
+            cur = c;
+        }
+        cur.appendChild(button.cloneNode(true));
+        return root;
+    }
+
     function railButtons() {
         return Array.prototype.slice.call(document.querySelectorAll('button')).filter(function (b) {
+            if (b.closest(OVERLAY)) { return false; }
             var r = b.getBoundingClientRect();
-            return r.width > 0 && r.width <= 72 && r.left < 80;
+            return r.width > 0 && r.width <= MAX_W && r.left < 80;
         });
     }
     function mainRailPresent(rail) {
@@ -159,30 +201,49 @@
             return null;
         }
         var box = templateWrapper.getBoundingClientRect();
-        if (box.width > 72 || box.height > 120) { return null; }
+        if (box.width > MAX_W || box.height > MAX_H) { return null; }
+        if (hostsOverlay(templateWrapper)) { return null; }
         // Sit above the Settings entry if present (and a sibling here), else above
         // the avatar.
         var settings = document.getElementById('whatsie-settings-nav');
         var reference = (settings && settings.parentElement === avatarWrapper.parentElement)
             ? settings : avatarWrapper;
-        return { templateWrapper: templateWrapper, parent: avatarWrapper.parentElement, reference: reference };
+        return {
+            templateWrapper: templateWrapper,
+            template: template,
+            parent: avatarWrapper.parentElement,
+            reference: reference
+        };
     }
 
     function placed(a) {
         var entry = document.getElementById(ID);
         if (!entry || !entry.isConnected || !a) { return false; }
         if (entry.querySelector('[data-testid]')) { return false; }
+        if (hostsOverlay(entry)) { return false; }
         return entry.parentElement === a.parent && entry.nextElementSibling === a.reference;
+    }
+
+    // Drop our entry immediately if it ever contains a viewer-sized element,
+    // even while a viewer is open and anchors() refuses to re-place it.
+    function dropIfOversized() {
+        var entry = document.getElementById(ID);
+        if (entry && hostsOverlay(entry)) {
+            entry.remove();
+            return true;
+        }
+        return false;
     }
 
     function install() {
         try {
+            dropIfOversized();
             var a = anchors();
             if (!a) { return; }
             var entry = document.getElementById(ID);
             if (!placed(a)) {
                 if (entry) { entry.remove(); }
-                entry = a.templateWrapper.cloneNode(true);
+                entry = cloneEntry(a.templateWrapper, a.template);
                 entry.id = ID;
                 Array.prototype.slice.call(entry.querySelectorAll('[data-testid]'))
                     .forEach(function (n) { n.removeAttribute('data-testid'); });
@@ -216,6 +277,7 @@
     document.addEventListener('click', function (ev) {
         var target = ev.target;
         if (!target || typeof target.closest !== 'function' || !target.closest('#' + ID)) { return; }
+        if (dropIfOversized()) { return; }
         ev.preventDefault();
         ev.stopPropagation();
         if (overlayOpen()) { return; }

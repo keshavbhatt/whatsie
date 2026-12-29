@@ -333,6 +333,67 @@ private Q_SLOTS:
         QTRY_VERIFY_WITH_TIMEOUT(runJs(page, placed).toBool(), 5000);
     }
 
+    // Same root cause as #409 in chat-list-collapse.js: with a viewer mounted
+    // inside a rail entry, cloneNode(true) deep-copied the viewer into the
+    // collapse button. The dead copy covered the status viewer so clicking
+    // close/next hit the collapse button instead of the viewer.
+    void chatListCollapseNeverCopiesAHostedViewer()
+    {
+        QWebEngineProfile profile; // off-the-record
+        QWebEngineView view;
+        auto* page = new QWebEnginePage(&profile, &view);
+        view.setPage(page);
+        view.resize(1000, 700);
+        view.show();
+        QSignalSpy loaded(page, &QWebEnginePage::loadFinished);
+        page->setHtml(QString::fromUtf8(kRailFixture), QUrl(u"https://web.whatsapp.com/"_s));
+        QVERIFY(loaded.wait(15000));
+        QVERIFY(loaded.first().first().toBool());
+        runJs(page, u"localStorage.removeItem('whatsie:chatListCollapsed');"_s);
+        runJs(page, ScriptBundle::readResource(u":/scripts/chat-list-collapse.js"_s));
+
+        // Viewer up: let the 1 s timer run a few times.
+        QTest::qWait(2500);
+        const QString oversized = u"(function () {"
+                                  u"  var n = document.getElementById('whatsie-collapse-nav');"
+                                  u"  if (!n) { return false; }"
+                                  u"  return Array.prototype.some.call(n.querySelectorAll('*'), function (e) {"
+                                  u"    var r = e.getBoundingClientRect();"
+                                  u"    return r.width > 72 || r.height > 120; });"
+                                  u"})()"_s;
+        QCOMPARE(runJs(page, oversized).toBool(), false);
+        // "next" reaches the viewer, not our button.
+        QCOMPARE(runJs(page, u"(function () { var e = document.elementFromPoint(950, 320);"
+                             u" e.click(); return e.closest('#whatsie-collapse-nav') ? 'ours' : e.id; })()"_s)
+                     .toString(),
+                 u"next"_s);
+        QCOMPARE(runJs(page, u"localStorage.getItem('whatsie:chatListCollapsed')"_s).toString(), QString());
+
+        // Viewer closed: our entry lands right above the avatar, without the host.
+        runJs(page, u"document.getElementById('viewer').remove()"_s);
+        const QString placed = u"(function () {"
+                               u"  var n = document.getElementById('whatsie-collapse-nav');"
+                               u"  return !!n && n.nextElementSibling === document.getElementById('aw')"
+                               u"    && !n.querySelector('#host')"
+                               u"    && n.querySelector('svg').getAttribute('viewBox') === '0 0 24 24';"
+                               u"})()"_s;
+        QTRY_VERIFY_WITH_TIMEOUT(runJs(page, placed).toBool(), 5000);
+        runJs(page, u"document.querySelector('#whatsie-collapse-nav button').click()"_s);
+        QCOMPARE(runJs(page, u"localStorage.getItem('whatsie:chatListCollapsed')"_s).toString(), u"1"_s);
+
+        // A stray page-sized copy already inside our entry is dropped on click,
+        // never toggling the chat list, and the clean entry comes back.
+        QCOMPARE(runJs(page, u"(function () { var d = document.createElement('div');"
+                             u" d.id = 'stray'; d.style.cssText = 'position:fixed;inset:0;z-index:20';"
+                             u" document.getElementById('whatsie-collapse-nav').appendChild(d);"
+                             u" document.elementFromPoint(500, 300).click();"
+                             u" return [localStorage.getItem('whatsie:chatListCollapsed'),"
+                             u" !!document.getElementById('stray')].join(); })()"_s)
+                     .toString(),
+                 u"1,false"_s);
+        QTRY_VERIFY_WITH_TIMEOUT(runJs(page, placed).toBool(), 5000);
+    }
+
     void hideMetaAiHidesOnlyTheMetaAiEntries()
     {
         QWebEngineProfile profile; // off-the-record
